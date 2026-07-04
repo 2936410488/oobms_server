@@ -1,0 +1,11 @@
+[
+  {
+    "id": "ANN001",
+    "title": "系统公告",
+    "content": "欢迎来到在线书城，后台发布的系统公告会展示在这里。",
+    "level": "normal",
+    "status": "published",
+    "createdAt": "2026-07-01 00:00:00",
+    "updatedAt": "2026-07-01 00:00:00"
+  }
+]

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书统计</title>
+    <link rel="stylesheet" href="../bootstrap-5.3.8-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+        .bs-admin-page .card { padding: 22px; }
+        .stats-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+        .stats-subtitle { color: var(--clr-text-muted); font-size: 13px; margin-bottom: 18px; }
+        .metric-card { min-height: 118px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; position: relative; overflow: hidden; }
+        .metric-card::after { content: ''; position: absolute; inset: auto -20px -35px auto; width: 110px; height: 110px; border-radius: 999px; background: var(--clr-primary-glow); }
+        .metric-label { color: var(--clr-text-muted); font-size: 13px; margin-bottom: 8px; }
+        .metric-value { font-size: 28px; font-weight: 800; color: var(--clr-text); line-height: 1; }
+        .metric-note { margin-top: 10px; color: var(--clr-text-muted); font-size: 12px; }
+        .metric-icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--clr-primary-glow); font-size: 22px; position: relative; z-index: 1; }
+        .panel-title { font-size: 15px; font-weight: 800; margin: 0 0 16px; display: flex; align-items: center; gap: 7px; }
+        .book-progress { height: 9px; background: rgba(148, 163, 184, 0.18); border-radius: 999px; overflow: hidden; }
+        .book-progress .progress-bar { background: linear-gradient(90deg, var(--clr-primary), #0891b2); }
+        .table-responsive { border-radius: var(--radius-md); }
+        .badge-soft { border: 1px solid var(--clr-border); background: rgba(255,255,255,0.05); color: var(--clr-text); }
+        .price-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .price-item { border: 1px solid var(--clr-border); border-radius: var(--radius-md); padding: 14px; background: rgba(255,255,255,0.03); }
+        .price-item span { display:block; color: var(--clr-text-muted); font-size: 12px; margin-bottom: 6px; }
+        .price-item strong { font-size: 18px; color: var(--clr-primary); }
+        @media (max-width: 768px) { body { padding: 14px; } .price-strip { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container-fluid bs-admin-page">
+        <div class="card mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <h1 class="stats-title">📚 图书统计</h1>
+                    <div class="stats-subtitle">按分类、库存和价格观察书库结构，快速发现需要补货的书脊。</div>
+                </div>
+                <span class="badge badge-soft rounded-pill px-3 py-2" id="dataSourceBadge">读取中</span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4" id="metricRow">
+            <div class="col-12"><div class="state-loading">正在整理书库数据...</div></div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-xl-7">
+                <div class="card h-100">
+                    <h2 class="panel-title">🧭 分类占比</h2>
+                    <div id="categoryStats"></div>
+                </div>
+            </div>
+            <div class="col-xl-5">
+                <div class="card h-100">
+                    <h2 class="panel-title">💴 价格区间</h2>
+                    <div class="price-strip" id="priceStrip"></div>
+                </div>
+            </div>
+            <div class="col-xl-6">
+                <div class="card h-100">
+                    <h2 class="panel-title">⚠️ 低库存 Top 10</h2>
+                    <div class="table-responsive">
+                        <table class="table data-table align-middle mb-0">
+                            <thead><tr><th>书名</th><th>分类</th><th>库存</th><th>建议</th></tr></thead>
+                            <tbody id="lowStockBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-6">
+                <div class="card h-100">
+                    <h2 class="panel-title">🏷️ 分类明细</h2>
+                    <div class="table-responsive">
+                        <table class="table data-table align-middle mb-0">
+                            <thead><tr><th>分类</th><th>图书数</th><th>库存</th><th>均价</th></tr></thead>
+                            <tbody id="categoryTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () { loadBooks(); });
+
+        function escapeHtml(value) { return $('<div>').text(value == null ? '' : value).html(); }
+        function getLocalBooks() {
+            try {
+                var local = JSON.parse(localStorage.getItem('adminBooks') || 'null');
+                return Array.isArray(local) ? local : null;
+            } catch (e) { return null; }
+        }
+        function loadBooks() {
+            var localBooks = getLocalBooks();
+            if (localBooks && localBooks.length) {
+                $('#dataSourceBadge').text('管理员书库 · localStorage');
+                renderStats(localBooks);
+                return;
+            }
+            $.ajax({ url: '../data/books.json', dataType: 'json' })
+                .done(function (books) {
+                    $('#dataSourceBadge').text('基础书库 · books.json');
+                    renderStats(Array.isArray(books) ? books : []);
+                })
+                .fail(function () {
+                    $('#metricRow').html('<div class="col-12"><div class="state-empty"><span class="empty-icon">📄</span><p>图书数据加载失败</p></div></div>');
+                    $('#dataSourceBadge').text('读取失败');
+                });
+        }
+        function renderStats(books) {
+            var categories = {};
+            var totalStock = 0;
+            var lowStock = [];
+            var prices = [];
+            books.forEach(function (book) {
+                var cat = book.category || '未分类';
+                var stock = Number(book.stock || 0);
+                var price = Number(book.price || 0);
+                totalStock += stock;
+                prices.push(price);
+                if (!categories[cat]) categories[cat] = { count: 0, stock: 0, totalPrice: 0 };
+                categories[cat].count += 1;
+                categories[cat].stock += stock;
+                categories[cat].totalPrice += price;
+                if (stock <= 30) lowStock.push(book);
+            });
+            var categoryNames = Object.keys(categories).sort(function (a, b) { return categories[b].count - categories[a].count; });
+            var minPrice = prices.length ? Math.min.apply(null, prices) : 0;
+            var maxPrice = prices.length ? Math.max.apply(null, prices) : 0;
+            var avgPrice = prices.length ? prices.reduce(function (sum, p) { return sum + p; }, 0) / prices.length : 0;
+            renderMetrics(books.length, categoryNames.length, totalStock, lowStock.length);
+            renderCategories(categoryNames, categories, books.length);
+            renderPrices(minPrice, maxPrice, avgPrice);
+            renderLowStock(lowStock);
+            renderCategoryTable(categoryNames, categories);
+        }
+        function renderMetrics(totalBooks, totalCats, totalStock, lowCount) {
+            var metrics = [
+                ['图书总数', totalBooks, '当前可售书目', '📚'],
+                ['分类数量', totalCats, '书架索引维度', '🧭'],
+                ['总库存', totalStock, '全部图书库存合计', '📦'],
+                ['低库存', lowCount, '库存 ≤ 30 本', '⚠️']
+            ];
+            $('#metricRow').html(metrics.map(function (m) {
+                return '<div class="col-12 col-sm-6 col-xl-3"><div class="card metric-card">'
+                    + '<div><div class="metric-label">' + m[0] + '</div><div class="metric-value">' + m[1] + '</div><div class="metric-note">' + m[2] + '</div></div>'
+                    + '<div class="metric-icon">' + m[3] + '</div></div></div>';
+            }).join(''));
+        }
+        function renderCategories(names, categories, total) {
+            if (!names.length) { $('#categoryStats').html('<div class="state-empty"><p>暂无分类数据</p></div>'); return; }
+            var html = '';
+            names.forEach(function (name) {
+                var info = categories[name];
+                var pct = total ? Math.round(info.count / total * 100) : 0;
+                html += '<div class="mb-3">'
+                    + '<div class="d-flex justify-content-between mb-2"><strong>' + escapeHtml(name) + '</strong><span class="text-muted">' + info.count + ' 本 · ' + pct + '%</span></div>'
+                    + '<div class="progress book-progress"><div class="progress-bar" role="progressbar" style="width:' + pct + '%" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"></div></div>'
+                    + '</div>';
+            });
+            $('#categoryStats').html(html);
+        }
+        function renderPrices(minPrice, maxPrice, avgPrice) {
+            $('#priceStrip').html(
+                '<div class="price-item"><span>最低标价</span><strong>¥' + minPrice.toFixed(2) + '</strong></div>'
+                + '<div class="price-item"><span>平均标价</span><strong>¥' + avgPrice.toFixed(2) + '</strong></div>'
+                + '<div class="price-item"><span>最高标价</span><strong>¥' + maxPrice.toFixed(2) + '</strong></div>'
+            );
+        }
+        function renderLowStock(list) {
+            var rows = list.sort(function (a, b) { return Number(a.stock || 0) - Number(b.stock || 0); }).slice(0, 10).map(function (book) {
+                var stock = Number(book.stock || 0);
+                var level = stock <= 10 ? '紧急补货' : '关注补货';
+                return '<tr><td>' + escapeHtml(book.name) + '</td><td><span class="badge badge-soft">' + escapeHtml(book.category || '未分类') + '</span></td><td><strong>' + stock + '</strong></td><td>' + level + '</td></tr>';
+            }).join('');
+            $('#lowStockBody').html(rows || '<tr><td colspan="4"><div class="state-empty"><p>库存状态良好</p></div></td></tr>');
+        }
+        function renderCategoryTable(names, categories) {
+            var rows = names.map(function (name) {
+                var info = categories[name];
+                var avg = info.count ? info.totalPrice / info.count : 0;
+                return '<tr><td>' + escapeHtml(name) + '</td><td>' + info.count + '</td><td>' + info.stock + '</td><td>¥' + avg.toFixed(2) + '</td></tr>';
+            }).join('');
+            $('#categoryTableBody').html(rows || '<tr><td colspan="4">暂无数据</td></tr>');
+        }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

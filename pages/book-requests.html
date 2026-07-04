@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>求书管理</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+    </style>
+</head>
+<body>
+    <div class="card" style="padding:24px;">
+        <h3 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--clr-border);padding-bottom:14px;">📩 求书管理</h3>
+        <p class="page-desc" style="margin-top:12px;">管理前台用户提交的求书请求</p>
+        <div class="filter-bar">
+            <select id="statusFilter" onchange="renderRequests()">
+                <option value="全部">全部请求</option>
+                <option value="待处理">待处理</option>
+                <option value="已上架">已上架</option>
+                <option value="已拒绝">已拒绝</option>
+            </select>
+            <span class="filter-count" id="requestCount"></span>
+        </div>
+        <div id="requestList"></div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function () { renderRequests(); });
+
+        function getRequests() { try { return JSON.parse(localStorage.getItem('bookRequests') || '[]'); } catch(e) { return []; } }
+        function saveRequests(list) { localStorage.setItem('bookRequests', JSON.stringify(list)); }
+
+        function renderRequests() {
+            var filter = $('#statusFilter').val();
+            var all = getRequests();
+            var requests = filter === '全部' ? all : $.grep(all, function (r) { return r.status === filter; });
+            $('#requestCount').text('共 ' + requests.length + ' 条');
+            if (requests.length === 0) {
+                $('#requestList').html('<div class="state-empty"><span class="empty-icon">📭</span><p>暂无求书请求</p></div>');
+                return;
+            }
+            var html = '';
+            $.each(requests, function (i, req) {
+                var statusClass = 'tag-status-pending';
+                if (req.status === '已上架') statusClass = 'tag-status-done';
+                else if (req.status === '已拒绝') statusClass = 'tag-status-rejected';
+                var actionHtml = '';
+                if (req.status === '待处理') {
+                    actionHtml = '<button class="btn-sm btn-approve" onclick="updateStatus(\'' + req.id + '\',\'已上架\')">✓ 已上架</button>'
+                        + '<button class="btn-sm btn-reject" onclick="updateStatus(\'' + req.id + '\',\'已拒绝\')" style="margin-left:4px;">✗ 拒绝</button>';
+                } else {
+                    actionHtml = '<button class="btn-sm" style="background:var(--clr-bg);color:var(--clr-text-secondary);" onclick="updateStatus(\'' + req.id + '\',\'待处理\')">↺ 恢复待处理</button>';
+                }
+                html += '<div class="info-card">';
+                html += '<div class="info-card-header">'
+                    + '<span><strong>求书编号：</strong>' + req.id + '</span>'
+                    + '<span>' + req.time + '</span>'
+                    + '<span class="tag ' + statusClass + '">' + req.status + '</span>'
+                    + '</div>';
+                html += '<div class="info-card-body">'
+                    + '<div class="detail-row"><span class="detail-label">书名：</span><span class="detail-value"><strong>' + req.name + '</strong></span></div>'
+                    + '<div class="detail-row"><span class="detail-label">作者：</span><span class="detail-value">' + (req.author || '未填写') + '</span></div>'
+                    + '<div class="detail-row"><span class="detail-label">理由：</span><span class="detail-value">' + (req.reason || '未填写') + '</span></div>'
+                    + '<div class="detail-row"><span class="detail-label">联系：</span><span class="detail-value">' + (req.contact || '未填写') + '</span></div>'
+                    + '<div class="detail-row" style="margin-bottom:0;"><span class="detail-label">提交人：</span><span class="detail-value">' + (req.requester || '游客') + '</span></div>'
+                    + '</div>';
+                html += '<div class="info-card-footer">'
+                    + '<div style="display:flex;gap:8px;">' + actionHtml + '</div>'
+                    + '</div>';
+                html += '</div>';
+            });
+            $('#requestList').html(html);
+        }
+
+        function updateStatus(requestId, newStatus) {
+            var list = getRequests();
+            $.each(list, function (i, r) { if (r.id === requestId) { r.status = newStatus; return false; } });
+            saveRequests(list);
+            renderRequests();
+        }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

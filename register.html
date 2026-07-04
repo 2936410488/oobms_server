@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线书城 - 用户注册</title>
+    <link rel="stylesheet" type="text/css" href="css/login.css" />
+    <style>
+        .login-container { width: 480px; }
+        .system-name { font-size: 22px; }
+        .register-form .form-row { display: flex; gap: 16px; }
+        .register-form .form-row .form-group { flex: 1; }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <h1 class="system-name">用户注册</h1>
+        <div class="content">
+            <form id="registerForm" class="login-form register-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="text" id="regUsername" placeholder="请输入用户名" required />
+                        <div class="error-message" id="regUsernameError">用户名长度需为 3-20 个字符</div>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" id="regPhone" placeholder="请输入手机号" required />
+                        <div class="error-message" id="regPhoneError">请输入正确的11位手机号</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="password" id="regPwd" placeholder="请输入密码" required />
+                        <div class="error-message" id="regPwdError">密码长度需为 6-20 个字符</div>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="regConfirmPwd" placeholder="请确认密码" required />
+                        <div class="error-message" id="regConfirmPwdError">两次密码输入不一致</div>
+                    </div>
+                </div>
+                <button type="submit">注 册</button>
+            </form>
+        </div>
+        <div class="register-link">
+            已有账号？<a href="login.html">立即登录</a>
+        </div>
+    </div>
+
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            function showError($input, msg) {
+                $input.addClass("input-error");
+                $input.closest(".form-group").find(".error-message").text(msg).addClass("show");
+            }
+            function clearAll() {
+                $(".error-message").removeClass("show");
+                $("input").removeClass("input-error");
+            }
+
+            $("#registerForm").submit(function (e) {
+                e.preventDefault();
+                clearAll();
+
+                var username = $.trim($("#regUsername").val());
+                var phone = $.trim($("#regPhone").val());
+                var pwd = $("#regPwd").val();
+                var confirmPwd = $("#regConfirmPwd").val();
+                var hasError = false;
+
+                if (username === "" || username.length < 3 || username.length > 20) {
+                    showError($("#regUsername"), "用户名长度需为 3-20 个字符");
+                    hasError = true;
+                }
+                if (!/^1\d{10}$/.test(phone)) {
+                    showError($("#regPhone"), "请输入正确的11位手机号");
+                    hasError = true;
+                }
+                if (pwd.length < 6 || pwd.length > 20) {
+                    showError($("#regPwd"), "密码长度需为 6-20 个字符");
+                    hasError = true;
+                }
+                if (pwd !== confirmPwd) {
+                    showError($("#regConfirmPwd"), "两次密码输入不一致");
+                    hasError = true;
+                }
+                if (hasError) return;
+
+                $.ajax({
+                    url: '/api/users',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    dataType: 'json',
+                    data: JSON.stringify({
+                        username: username,
+                        password: pwd,
+                        phone: phone,
+                        role: '普通用户',
+                        avatar: username.charAt(0).toUpperCase()
+                    }),
+                    success: function () {
+                        alert("✅ 注册成功！用户已写入 data/user.json，请返回登录页面进行登录。");
+                        window.location.href = 'login.html';
+                    },
+                    error: function (xhr) {
+                        var msg = (xhr.responseJSON && xhr.responseJSON.error) || '注册失败，请确认本地后端已启动';
+                        if (msg.indexOf('已存在') > -1) {
+                            showError($("#regUsername"), msg);
+                        } else {
+                            alert('❌ ' + msg);
+                        }
+                    }
+                });
+            });
+
+            $("input").on("input", function () {
+                $(this).removeClass("input-error");
+                $(this).closest(".form-group").find(".error-message").removeClass("show");
+            });
+        });
+    </script>
+    <script src="js/monet-palette.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Header</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; background: transparent; }
+        .top-header { position: relative; }
+    </style>
+</head>
+<body>
+    <div class="top-header">
+        <div class="logo">
+            <span style="font-size:28px;">📚</span>
+            <h1>在线书城<span>后台管理</span></h1>
+        </div>
+        <div class="header-right">
+            <button class="theme-toggle-btn-admin" id="adminThemeToggleBtn" onclick="parent.toggleAdminTheme()" title="切换主题">🌓 <span>切换主题</span></button>
+            <a href="shop/index.html" target="_parent" class="shop-link">
+                🌐 <span>访问商城</span>
+            </a>
+            <div class="user-info">
+                <div class="avatar" id="avatarLetter">A</div>
+                <span id="userNameDisplay">admin</span>
+                <span class="user-role-tag" id="userRoleDisplay">管理员</span>
+            </div>
+            <button class="logout-btn" onclick="parent.logout()">退出登录</button>
+        </div>
+    </div>
+
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Restore theme choice
+            var savedTheme = localStorage.getItem('adminTheme');
+            if (savedTheme === 'light') {
+                $('body').addClass('light-theme');
+            }
+
+            var userStr = sessionStorage.getItem('currentUser');
+            if (userStr) {
+                var user = JSON.parse(userStr);
+                $('#avatarLetter').text(user.avatar || user.username.charAt(0).toUpperCase());
+                $('#userNameDisplay').text(user.username);
+                $('#userRoleDisplay').text(user.role || '普通用户');
+            }
+        });
+    </script>
+    <script src="js/monet-palette.js"></script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>数据看板</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <script src="../js/chart.min.js"></script>
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+        .chart-wrap { width: 100%; height: 280px; position: relative; }
+        .chart-full .chart-wrap { height: 260px; }
+        .sortable-tile { cursor: grab; position: relative; }
+        .sortable-tile:active { cursor: grabbing; }
+        .sortable-tile::after {
+            content: '↕ 拖拽换位';
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            padding: 3px 8px;
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-sm);
+            color: var(--clr-text-muted);
+            background: rgba(255, 255, 255, 0.04);
+            font-size: 11px;
+            opacity: 0;
+            transition: opacity var(--transition);
+            pointer-events: none;
+        }
+        .sortable-tile:hover::after { opacity: 1; }
+        .sortable-placeholder {
+            min-height: 96px;
+            border: 1.5px dashed var(--clr-primary);
+            border-radius: var(--radius-md);
+            background: var(--clr-primary-glow);
+            box-shadow: inset 0 0 24px rgba(220, 165, 78, 0.08);
+        }
+        .sortable-helper {
+            opacity: 0.88;
+            transform: rotate(-1deg) scale(1.01);
+            box-shadow: var(--shadow-lg) !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="dashboardContent"><div class="state-loading">加载数据中...</div></div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $.when(
+                $.ajax({ url: '../data/books.json', dataType: 'json' }),
+                $.ajax({ url: '/api/users', dataType: 'json' })
+            ).done(function (booksResp, usersResp) {
+                var books = booksResp[0] || [];
+                var allUsers = usersResp[0] || [];
+                var orders = getOrders(books);
+                renderDashboard(books, allUsers, orders);
+            }).fail(function () {
+                $('#dashboardContent').html('<div class="state-loading">数据加载失败，请稍后重试</div>');
+            });
+        });
+
+        function getOrders(books) {
+            var stored = JSON.parse(localStorage.getItem('shopOrders') || '[]');
+            if (stored.length > 0) return stored;
+            var demo = [];
+            var now = new Date();
+            var bookNames = books.map(function (b) { return b.name; });
+            var bookPrices = {};
+            books.forEach(function (b) { bookPrices[b.name] = b.price; });
+            var receivers = ['张三', '李四', '王五', '赵六', '陈七', '周八'];
+            var phones = ['13800001111', '13900002222', '13700003333', '13600004444', '13500005555'];
+            var statuses = ['已支付', '已发货', '已完成'];
+            for (var d = 29; d >= 0; d--) {
+                var orderCount = 1 + Math.floor(Math.random() * 3);
+                for (var i = 0; i < orderCount; i++) {
+                    var date = new Date(now);
+                    date.setDate(date.getDate() - d);
+                    var itemCount = 1 + Math.floor(Math.random() * 3);
+                    var items = [];
+                    var total = 0;
+                    var shuffled = bookNames.slice().sort(function () { return Math.random() - 0.5; });
+                    for (var j = 0; j < itemCount && j < shuffled.length; j++) {
+                        var qty = 1 + Math.floor(Math.random() * 3);
+                        var price = bookPrices[shuffled[j]] || 50;
+                        items.push({ name: shuffled[j], price: price, qty: qty });
+                        total += price * qty;
+                    }
+                    demo.push({
+                        id: 'DEMO' + date.getTime() + i,
+                        items: items,
+                        total: Math.round(total * 100) / 100,
+                        receiver: receivers[Math.floor(Math.random() * receivers.length)],
+                        phone: phones[Math.floor(Math.random() * phones.length)],
+                        address: '演示地址',
+                        status: statuses[Math.floor(Math.random() * statuses.length)],
+                        time: date.toLocaleString('zh-CN', { hour12: false })
+                    });
+                }
+            }
+            return demo;
+        }
+
+        function renderDashboard(books, users, orders) {
+            var totalBooks = books.length;
+            var totalUsers = users.length;
+            var totalOrders = orders.length;
+            var totalRevenue = 0;
+            orders.forEach(function (o) { totalRevenue += o.total; });
+
+            var salesMap = {};
+            orders.forEach(function (o) {
+                (o.items || []).forEach(function (item) {
+                    salesMap[item.name] = (salesMap[item.name] || 0) + item.qty;
+                });
+            });
+            var salesRanking = Object.keys(salesMap).map(function (name) {
+                return { name: name, qty: salesMap[name] };
+            }).sort(function (a, b) { return b.qty - a.qty; });
+
+            var catSales = {};
+            var catMap = {};
+            books.forEach(function (b) { catMap[b.name] = b.category; });
+            orders.forEach(function (o) {
+                (o.items || []).forEach(function (item) {
+                    var cat = catMap[item.name] || '其他';
+                    catSales[cat] = (catSales[cat] || 0) + item.qty;
+                });
+            });
+
+            var revenueByDay = {};
+            orders.forEach(function (o) {
+                var day = o.time.split(' ')[0].replace(/\//g, '-');
+                if (!day || day.length < 8) return;
+                revenueByDay[day] = (revenueByDay[day] || 0) + o.total;
+            });
+            var dayKeys = Object.keys(revenueByDay).sort();
+            var dayLabels = dayKeys.map(function (k) { return k.slice(5); });
+            var dayValues = dayKeys.map(function (k) { return Math.round(revenueByDay[k] * 100) / 100; });
+
+            var html = '';
+
+            html += '<div class="stats-grid dashboard-sortable" data-sort-key="dashboardStatsOrder">';
+            html += '<div class="stat-card sortable-tile" data-widget-id="totalBooks"><div class="stat-icon teal">📚</div><div class="stat-info"><div class="num">' + totalBooks + '</div><div class="label">图书总数</div></div></div>';
+            html += '<div class="stat-card sortable-tile" data-widget-id="totalUsers"><div class="stat-icon amber">👥</div><div class="stat-info"><div class="num">' + totalUsers + '</div><div class="label">用户总数</div></div></div>';
+            html += '<div class="stat-card sortable-tile" data-widget-id="totalOrders"><div class="stat-icon green">📦</div><div class="stat-info"><div class="num">' + totalOrders + '</div><div class="label">订单总数</div></div></div>';
+            html += '<div class="stat-card sortable-tile" data-widget-id="totalRevenue"><div class="stat-icon red">💰</div><div class="stat-info"><div class="num">¥' + totalRevenue.toFixed(0) + '</div><div class="label">总营收</div></div></div>';
+            html += '</div>';
+
+            html += '<div class="chart-row dashboard-sortable" data-sort-key="dashboardChartsTopOrder">';
+            html += '<div class="chart-card sortable-tile" data-widget-id="salesChart"><h4>📊 销量排行</h4><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div>';
+            html += '<div class="chart-card sortable-tile" data-widget-id="categoryChart"><h4>🧩 分类销量分布</h4><div class="chart-wrap"><canvas id="categoryChart"></canvas></div></div>';
+            html += '</div>';
+
+            html += '<div class="chart-row dashboard-sortable" data-sort-key="dashboardChartsBottomOrder">';
+            html += '<div class="chart-card chart-full sortable-tile" data-widget-id="revenueChart"><h4>📈 营收趋势（近30天）</h4><div class="chart-wrap"><canvas id="revenueChart"></canvas></div></div>';
+            html += '</div>';
+
+            html += '<div class="table-card">';
+            html += '<h4>🏆 图书销量排行</h4>';
+            html += '<table><thead><tr><th>排名</th><th>书名</th><th>销量</th><th>销售额</th></tr></thead><tbody>';
+            salesRanking.forEach(function (item, idx) {
+                var rankClass = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : 'rank-n'));
+                var price = 0;
+                books.forEach(function (b) { if (b.name === item.name) price = b.price; });
+                var amount = (price * item.qty).toFixed(0);
+                html += '<tr>'
+                    + '<td><span class="rank-num ' + rankClass + '">' + (idx + 1) + '</span></td>'
+                    + '<td>' + item.name + '</td>'
+                    + '<td><strong>' + item.qty + '</strong> 本</td>'
+                    + '<td>¥' + amount + '</td>'
+                    + '</tr>';
+            });
+            html += '</tbody></table></div>';
+
+            $('#dashboardContent').html(html);
+            restoreSortableOrder($('.dashboard-sortable'));
+            initDashboardSortable();
+
+            drawSalesChart(salesRanking);
+            drawCategoryChart(catSales);
+            drawRevenueChart(dayLabels, dayValues);
+        }
+
+        function restoreSortableOrder($lists) {
+            $lists.each(function () {
+                var $list = $(this);
+                var saved = JSON.parse(localStorage.getItem($list.data('sort-key')) || '[]');
+                if (!saved.length) return;
+                $.each(saved, function (_, id) {
+                    var $item = $list.children('[data-widget-id="' + id + '"]');
+                    if ($item.length) $list.append($item);
+                });
+            });
+        }
+
+        function initDashboardSortable() {
+            if (!$.fn.sortable) return;
+            $('.dashboard-sortable').sortable({
+                items: '> .sortable-tile',
+                placeholder: 'sortable-placeholder',
+                helper: 'clone',
+                forcePlaceholderSize: true,
+                tolerance: 'pointer',
+                start: function (_, ui) {
+                    ui.helper.addClass('sortable-helper');
+                    ui.placeholder.height(ui.item.outerHeight());
+                },
+                stop: function () {
+                    var $list = $(this);
+                    var order = $list.children('[data-widget-id]').map(function () {
+                        return $(this).data('widget-id');
+                    }).get();
+                    localStorage.setItem($list.data('sort-key'), JSON.stringify(order));
+                }
+            });
+        }
+
+        function drawSalesChart(ranking) {
+            var labels = ranking.map(function (r) { return r.name; });
+            var data = ranking.map(function (r) { return r.qty; });
+            var colors = ['#0f172a', '#0891b2', '#d4a373', '#d97706', '#7c3aed', '#06b6d4', '#ec4899', '#6d4c41'];
+            new Chart(document.getElementById('salesChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: '销量（本）', data: data, backgroundColor: labels.map(function (_, i) { return colors[i % colors.length]; }), borderRadius: 4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
+            });
+        }
+
+        function drawCategoryChart(catSales) {
+            var labels = Object.keys(catSales);
+            var data = labels.map(function (k) { return catSales[k]; });
+            var colors = ['#0f172a', '#0891b2', '#d4a373', '#d97706', '#7c3aed', '#06b6d4', '#ec4899'];
+            new Chart(document.getElementById('categoryChart'), {
+                type: 'doughnut',
+                data: { labels: labels, datasets: [{ data: data, backgroundColor: labels.map(function (_, i) { return colors[i % colors.length]; }), borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { padding: 14, usePointStyle: true } } } }
+            });
+        }
+
+        function drawRevenueChart(labels, data) {
+            if (labels.length === 0) { labels = ['暂无数据']; data = [0]; }
+            new Chart(document.getElementById('revenueChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: '营收（¥）', data: data, borderColor: '#0891b2', backgroundColor: 'rgba(8,145,178,0.06)', fill: true, tension: 0.35, pointRadius: 3, pointBackgroundColor: '#0891b2', borderWidth: 2 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return '¥' + ctx.parsed.y.toFixed(2); } } } },
+                    scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 15 } } }
+                }
+            });
+        }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

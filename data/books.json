@@ -1,0 +1,1172 @@
+[
+  {
+    "id": 1,
+    "name": "三体",
+    "author": "刘慈欣",
+    "price": 68.0,
+    "category": "科幻",
+    "stock": 120,
+    "description": "中国科幻文学的里程碑之作，讲述地球文明与三体文明的首次接触",
+    "cover": "/img/covers/book-1.webp"
+  },
+  {
+    "id": 2,
+    "name": "三体Ⅱ·黑暗森林",
+    "author": "刘慈欣",
+    "price": 72.0,
+    "category": "科幻",
+    "stock": 95,
+    "description": "宇宙就是一座黑暗森林，每个文明都是带枪的猎人",
+    "cover": "/img/covers/book-2.webp"
+  },
+  {
+    "id": 3,
+    "name": "三体Ⅲ·死神永生",
+    "author": "刘慈欣",
+    "price": 78.0,
+    "category": "科幻",
+    "stock": 88,
+    "description": "关于宇宙终结的壮丽诗篇，文明在熵增中走向终点",
+    "cover": "/img/covers/book-3.webp"
+  },
+  {
+    "id": 4,
+    "name": "流浪地球",
+    "author": "刘慈欣",
+    "price": 45.0,
+    "category": "科幻",
+    "stock": 110,
+    "description": "太阳即将毁灭，人类带着地球踏上流浪之旅",
+    "cover": "/img/covers/book-4.webp"
+  },
+  {
+    "id": 5,
+    "name": "球状闪电",
+    "author": "刘慈欣",
+    "price": 48.0,
+    "category": "科幻",
+    "stock": 76,
+    "description": "一个关于球状闪电的谜团，引出一个离奇而神秘的世界",
+    "cover": "/img/covers/book-5.webp"
+  },
+  {
+    "id": 6,
+    "name": "银河帝国·基地",
+    "author": "艾萨克·阿西莫夫",
+    "price": 88.0,
+    "category": "科幻",
+    "stock": 65,
+    "description": "心理史学预言银河帝国的崩溃，谢顿计划拯救文明",
+    "cover": "/img/covers/book-6.webp"
+  },
+  {
+    "id": 7,
+    "name": "银河帝国·机器人",
+    "author": "艾萨克·阿西莫夫",
+    "price": 82.0,
+    "category": "科幻",
+    "stock": 55,
+    "description": "机器人学三大法则的经典演绎",
+    "cover": "/img/covers/book-7.webp"
+  },
+  {
+    "id": 8,
+    "name": "沙丘",
+    "author": "弗兰克·赫伯特",
+    "price": 98.0,
+    "category": "科幻",
+    "stock": 72,
+    "description": "在沙漠星球阿拉基斯上，香料是宇宙最珍贵的资源",
+    "cover": "/img/covers/book-8.webp"
+  },
+  {
+    "id": 9,
+    "name": "2001太空漫游",
+    "author": "阿瑟·克拉克",
+    "price": 58.0,
+    "category": "科幻",
+    "stock": 60,
+    "description": "从远古人类到星际旅行，一块黑色石碑改变了人类的命运",
+    "cover": "/img/covers/book-9.webp"
+  },
+  {
+    "id": 10,
+    "name": "海伯利安",
+    "author": "丹·西蒙斯",
+    "price": 85.0,
+    "category": "科幻",
+    "stock": 43,
+    "description": "朝圣之旅，七个故事，一个威胁人类命运的终极之谜",
+    "cover": "/img/covers/book-10.webp"
+  },
+  {
+    "id": 11,
+    "name": "仿生人会梦见电子羊吗",
+    "author": "菲利普·迪克",
+    "price": 42.0,
+    "category": "科幻",
+    "stock": 58,
+    "description": "核战后末日的旧金山， bounty hunter 追杀仿生人的故事",
+    "cover": "/img/covers/book-11.webp"
+  },
+  {
+    "id": 12,
+    "name": "火星救援",
+    "author": "安迪·威尔",
+    "price": 52.0,
+    "category": "科幻",
+    "stock": 90,
+    "description": "宇航员马克被遗弃在火星上，依靠科学和幽默顽强求生",
+    "cover": "/img/covers/book-12.webp"
+  },
+  {
+    "id": 13,
+    "name": "神经漫游者",
+    "author": "威廉·吉布森",
+    "price": 48.0,
+    "category": "科幻",
+    "stock": 47,
+    "description": "赛博朋克的开山之作，数字空间与人类意识的融合",
+    "cover": "/img/covers/book-13.webp"
+  },
+  {
+    "id": 14,
+    "name": "时间的秩序",
+    "author": "卡洛·罗韦利",
+    "price": 56.0,
+    "category": "科幻",
+    "stock": 38,
+    "description": "物理学视角下对时间本质的探索",
+    "cover": "/img/covers/book-14.webp"
+  },
+  {
+    "id": 15,
+    "name": "你一生的故事",
+    "author": "特德·姜",
+    "price": 38.0,
+    "category": "科幻",
+    "stock": 62,
+    "description": "语言学的终极思考，当你可以看到未来的一切",
+    "cover": "/img/covers/book-15.webp"
+  },
+  {
+    "id": 16,
+    "name": "活着",
+    "author": "余华",
+    "price": 35.0,
+    "category": "小说",
+    "stock": 85,
+    "description": "讲述一个人一生的故事，在大时代背景下的小人物命运",
+    "cover": "/img/covers/book-16.webp"
+  },
+  {
+    "id": 17,
+    "name": "百年孤独",
+    "author": "加西亚·马尔克斯",
+    "price": 55.0,
+    "category": "小说",
+    "stock": 60,
+    "description": "魔幻现实主义经典名著，布恩迪亚家族七代人的传奇故事",
+    "cover": "/img/covers/book-17.webp"
+  },
+  {
+    "id": 18,
+    "name": "平凡的世界",
+    "author": "路遥",
+    "price": 79.8,
+    "category": "小说",
+    "stock": 92,
+    "description": "以中国70-80年代为背景，讲述普通人在大时代中的奋斗与成长",
+    "cover": "/img/covers/book-18.webp"
+  },
+  {
+    "id": 19,
+    "name": "红楼梦",
+    "author": "曹雪芹",
+    "price": 69.0,
+    "category": "小说",
+    "stock": 105,
+    "description": "中国古典文学的巅峰之作，贾宝玉与林黛玉的爱情悲剧",
+    "cover": "/img/covers/book-19.webp"
+  },
+  {
+    "id": 20,
+    "name": "围城",
+    "author": "钱钟书",
+    "price": 36.0,
+    "category": "小说",
+    "stock": 78,
+    "description": "城外的人想进去，城里的人想出来，知识分子的精神困境",
+    "cover": "/img/covers/book-20.webp"
+  },
+  {
+    "id": 21,
+    "name": "挪威的森林",
+    "author": "村上春树",
+    "price": 42.0,
+    "category": "小说",
+    "stock": 70,
+    "description": "青春爱恋与生死的交织，渡边彻的成长故事",
+    "cover": "/img/covers/book-21.webp"
+  },
+  {
+    "id": 22,
+    "name": "白夜行",
+    "author": "东野圭吾",
+    "price": 45.0,
+    "category": "小说",
+    "stock": 83,
+    "description": "桐原亮司和唐泽雪穗，在黑暗中彼此守护的悲歌",
+    "cover": "/img/covers/book-22.webp"
+  },
+  {
+    "id": 23,
+    "name": "嫌疑人X的献身",
+    "author": "东野圭吾",
+    "price": 38.0,
+    "category": "小说",
+    "stock": 96,
+    "description": "天才数学家为爱设计完美不在场证明",
+    "cover": "/img/covers/book-23.webp"
+  },
+  {
+    "id": 24,
+    "name": "解忧杂货店",
+    "author": "东野圭吾",
+    "price": 42.0,
+    "category": "小说",
+    "stock": 88,
+    "description": "穿越时空的信件，温暖人心的奇幻治愈故事",
+    "cover": "/img/covers/book-24.webp"
+  },
+  {
+    "id": 25,
+    "name": "追风筝的人",
+    "author": "卡勒德·胡赛尼",
+    "price": 39.0,
+    "category": "小说",
+    "stock": 74,
+    "description": "关于友谊、背叛和救赎的感人故事",
+    "cover": "/img/covers/book-25.webp"
+  },
+  {
+    "id": 26,
+    "name": "杀死一只知更鸟",
+    "author": "哈珀·李",
+    "price": 36.0,
+    "category": "小说",
+    "stock": 66,
+    "description": "从孩子的视角审视种族偏见和正义",
+    "cover": "/img/covers/book-26.webp"
+  },
+  {
+    "id": 27,
+    "name": "麦田里的守望者",
+    "author": "J.D.塞林格",
+    "price": 32.0,
+    "category": "小说",
+    "stock": 55,
+    "description": "霍尔顿·考尔菲德的青春困惑与反叛",
+    "cover": "/img/covers/book-27.webp"
+  },
+  {
+    "id": 28,
+    "name": "霍乱时期的爱情",
+    "author": "加西亚·马尔克斯",
+    "price": 52.0,
+    "category": "小说",
+    "stock": 48,
+    "description": "跨越半个世纪的爱情史诗",
+    "cover": "/img/covers/book-28.webp"
+  },
+  {
+    "id": 29,
+    "name": "小王子",
+    "author": "安托万·德·圣埃克苏佩里",
+    "price": 28.0,
+    "category": "小说",
+    "stock": 130,
+    "description": "写给成年人的童话，关于爱与责任",
+    "cover": "/img/covers/book-29.webp"
+  },
+  {
+    "id": 30,
+    "name": "了不起的盖茨比",
+    "author": "F·斯科特·菲茨杰拉德",
+    "price": 34.0,
+    "category": "小说",
+    "stock": 59,
+    "description": "美国梦的破灭，盖茨比对黛西的执念",
+    "cover": "/img/covers/book-30.webp"
+  },
+  {
+    "id": 31,
+    "name": "JavaScript高级程序设计",
+    "author": "马特·弗里斯比",
+    "price": 129.0,
+    "category": "编程",
+    "stock": 200,
+    "description": "前端开发必备宝典，全面讲解JavaScript核心概念",
+    "cover": "/img/covers/book-31.webp"
+  },
+  {
+    "id": 32,
+    "name": "你不知道的JavaScript（上卷）",
+    "author": "凯尔·辛普森",
+    "price": 58.0,
+    "category": "编程",
+    "stock": 150,
+    "description": "深入理解JavaScript的作用域、闭包和this机制",
+    "cover": "/img/covers/book-32.webp"
+  },
+  {
+    "id": 33,
+    "name": "你不知道的JavaScript（中卷）",
+    "author": "凯尔·辛普森",
+    "price": 62.0,
+    "category": "编程",
+    "stock": 140,
+    "description": "深入理解JavaScript的类型、语法和异步编程",
+    "cover": "/img/covers/book-33.webp"
+  },
+  {
+    "id": 34,
+    "name": "你不知道的JavaScript（下卷）",
+    "author": "凯尔·辛普森",
+    "price": 55.0,
+    "category": "编程",
+    "stock": 130,
+    "description": "深入理解JavaScript的面向对象和函数式编程",
+    "cover": "/img/covers/book-34.jpg"
+  },
+  {
+    "id": 35,
+    "name": "CSS权威指南",
+    "author": "埃里克·迈耶",
+    "price": 108.0,
+    "category": "编程",
+    "stock": 80,
+    "description": "CSS最全面的参考书，从基础到高级布局",
+    "cover": "/img/covers/book-35.webp"
+  },
+  {
+    "id": 36,
+    "name": "深入浅出Node.js",
+    "author": "朴灵",
+    "price": 78.0,
+    "category": "编程",
+    "stock": 95,
+    "description": "Node.js核心原理与实践，理解事件驱动和异步I/O",
+    "cover": "/img/covers/book-36.webp"
+  },
+  {
+    "id": 37,
+    "name": "算法导论",
+    "author": "托马斯·科尔曼",
+    "price": 128.0,
+    "category": "编程",
+    "stock": 110,
+    "description": "计算机算法的经典教材，涵盖从排序到图论的全部核心算法",
+    "cover": "/img/covers/book-37.webp"
+  },
+  {
+    "id": 38,
+    "name": "设计模式：可复用面向对象软件的基础",
+    "author": "Erich Gamma",
+    "price": 45.0,
+    "category": "编程",
+    "stock": 75,
+    "description": "GoF经典设计模式，面向对象设计的必读之作",
+    "cover": "/img/covers/book-38.webp"
+  },
+  {
+    "id": 39,
+    "name": "代码大全",
+    "author": "史蒂夫·麦康奈尔",
+    "price": 98.0,
+    "category": "编程",
+    "stock": 68,
+    "description": "软件构建的实践指南，教你写出高质量的代码",
+    "cover": "/img/covers/book-39.webp"
+  },
+  {
+    "id": 40,
+    "name": "重构：改善既有代码的设计",
+    "author": "马丁·福勒",
+    "price": 68.0,
+    "category": "编程",
+    "stock": 82,
+    "description": "在不改变外部行为的前提下优化代码结构",
+    "cover": "/img/covers/book-40.webp"
+  },
+  {
+    "id": 41,
+    "name": "Python编程从入门到实践",
+    "author": "埃里克·马瑟斯",
+    "price": 89.0,
+    "category": "编程",
+    "stock": 185,
+    "description": "零基础学习Python，理论与实践结合",
+    "cover": "/img/covers/book-41.webp"
+  },
+  {
+    "id": 42,
+    "name": "流畅的Python",
+    "author": "卢西亚诺·拉马略",
+    "price": 108.0,
+    "category": "编程",
+    "stock": 92,
+    "description": "深入理解Python语言特性和最佳实践",
+    "cover": "/img/covers/book-42.webp"
+  },
+  {
+    "id": 43,
+    "name": "数据结构与算法分析",
+    "author": "马克·艾伦·维斯",
+    "price": 75.0,
+    "category": "编程",
+    "stock": 70,
+    "description": "C语言描述的数据结构与算法经典教材",
+    "cover": "/img/covers/book-43.webp"
+  },
+  {
+    "id": 44,
+    "name": "计算机网络：自顶向下方法",
+    "author": "詹姆斯·库罗斯",
+    "price": 69.0,
+    "category": "编程",
+    "stock": 85,
+    "description": "从应用层到物理层的计算机网络原理",
+    "cover": "/img/covers/book-44.webp"
+  },
+  {
+    "id": 45,
+    "name": "操作系统概念",
+    "author": "亚伯拉罕·西尔伯沙茨",
+    "price": 88.0,
+    "category": "编程",
+    "stock": 55,
+    "description": "操作系统核心概念：进程管理、内存管理、文件系统",
+    "cover": "/img/covers/book-45.webp"
+  },
+  {
+    "id": 46,
+    "name": "人类简史",
+    "author": "尤瓦尔·赫拉利",
+    "price": 88.0,
+    "category": "历史",
+    "stock": 150,
+    "description": "从动物到上帝，人类历史的宏大叙事",
+    "cover": "/img/covers/book-46.webp"
+  },
+  {
+    "id": 47,
+    "name": "未来简史",
+    "author": "尤瓦尔·赫拉利",
+    "price": 88.0,
+    "category": "历史",
+    "stock": 130,
+    "description": "数据主义时代，人类将面临的新挑战",
+    "cover": "/img/covers/book-47.webp"
+  },
+  {
+    "id": 48,
+    "name": "万历十五年",
+    "author": "黄仁宇",
+    "price": 45.0,
+    "category": "历史",
+    "stock": 95,
+    "description": "以万历十五年为切面，剖析大明王朝的兴衰",
+    "cover": "/img/covers/book-48.webp"
+  },
+  {
+    "id": 49,
+    "name": "明朝那些事儿",
+    "author": "当年明月",
+    "price": 168.0,
+    "category": "历史",
+    "stock": 200,
+    "description": "通俗幽默的语言讲述明朝三百年历史",
+    "cover": "/img/covers/book-49.webp"
+  },
+  {
+    "id": 50,
+    "name": "枪炮、病菌与钢铁",
+    "author": "贾雷德·戴蒙德",
+    "price": 68.0,
+    "category": "历史",
+    "stock": 88,
+    "description": "为什么是欧亚大陆征服了美洲和非洲",
+    "cover": "/img/covers/book-50.webp"
+  },
+  {
+    "id": 51,
+    "name": "史记",
+    "author": "司马迁",
+    "price": 128.0,
+    "category": "历史",
+    "stock": 60,
+    "description": "中国第一部纪传体通史，从黄帝到汉武帝的浩瀚史卷",
+    "cover": "/img/covers/book-51.webp"
+  },
+  {
+    "id": 52,
+    "name": "资治通鉴",
+    "author": "司马光",
+    "price": 198.0,
+    "category": "历史",
+    "stock": 45,
+    "description": "中国编年体史书的巅峰，鉴古知今的治国宝典",
+    "cover": "/img/covers/book-52.webp"
+  },
+  {
+    "id": 53,
+    "name": "全球通史",
+    "author": "斯塔夫里阿诺斯",
+    "price": 98.0,
+    "category": "历史",
+    "stock": 72,
+    "description": "从史前到21世纪的世界文明全景",
+    "cover": "/img/covers/book-53.webp"
+  },
+  {
+    "id": 54,
+    "name": "中国通史",
+    "author": "吕思勉",
+    "price": 88.0,
+    "category": "历史",
+    "stock": 55,
+    "description": "国学大师吕思勉的中国历史概述",
+    "cover": "/img/covers/book-54.webp"
+  },
+  {
+    "id": 55,
+    "name": "半小时漫画中国史",
+    "author": "陈磊",
+    "price": 39.9,
+    "category": "历史",
+    "stock": 200,
+    "description": "用漫画和段子讲历史，笑着看完中国史",
+    "cover": "/img/covers/book-55.webp"
+  },
+  {
+    "id": 56,
+    "name": "旧制度与大革命",
+    "author": "托克维尔",
+    "price": 42.0,
+    "category": "历史",
+    "stock": 38,
+    "description": "法国大革命的深层原因分析",
+    "cover": "/img/covers/book-56.webp"
+  },
+  {
+    "id": 57,
+    "name": "历史的教训",
+    "author": "威尔·杜兰特",
+    "price": 35.0,
+    "category": "历史",
+    "stock": 50,
+    "description": "从历史中寻找人类社会的永恒规律",
+    "cover": "/img/covers/book-57.webp"
+  },
+  {
+    "id": 58,
+    "name": "国史大纲",
+    "author": "钱穆",
+    "price": 75.0,
+    "category": "历史",
+    "stock": 40,
+    "description": "钱穆先生的中国历史经典解读",
+    "cover": "/img/covers/book-58.webp"
+  },
+  {
+    "id": 59,
+    "name": "第三帝国的兴亡",
+    "author": "威廉·夏伊勒",
+    "price": 88.0,
+    "category": "历史",
+    "stock": 42,
+    "description": "纳粹德国从崛起到覆灭的全过程",
+    "cover": "/img/covers/book-59.webp"
+  },
+  {
+    "id": 60,
+    "name": "大秦帝国",
+    "author": "孙皓晖",
+    "price": 128.0,
+    "category": "历史",
+    "stock": 65,
+    "description": "战国时代秦国从边陲小国到一统天下的壮丽史诗",
+    "cover": "/img/covers/book-60.webp"
+  },
+  {
+    "id": 62,
+    "name": "茶馆",
+    "author": "老舍",
+    "price": 28.0,
+    "category": "文学",
+    "stock": 88,
+    "description": "一个茶馆折射半个世纪的中国社会变迁",
+    "cover": "/img/covers/book-62.webp"
+  },
+  {
+    "id": 63,
+    "name": "骆驼祥子",
+    "author": "老舍",
+    "price": 26.0,
+    "category": "文学",
+    "stock": 95,
+    "description": "北京车夫祥子在旧社会的悲惨命运",
+    "cover": "/img/covers/book-63.webp"
+  },
+  {
+    "id": 64,
+    "name": "边城",
+    "author": "沈从文",
+    "price": 25.0,
+    "category": "文学",
+    "stock": 82,
+    "description": "湘西小镇的爱情故事，中国乡土文学的经典",
+    "cover": "/img/covers/book-64.webp"
+  },
+  {
+    "id": 65,
+    "name": "城南旧事",
+    "author": "林海音",
+    "price": 28.0,
+    "category": "文学",
+    "stock": 70,
+    "description": "小姑娘英子眼中的北平往事",
+    "cover": "/img/covers/book-65.webp"
+  },
+  {
+    "id": 66,
+    "name": "我们仨",
+    "author": "杨绛",
+    "price": 32.0,
+    "category": "文学",
+    "stock": 76,
+    "description": "杨绛先生对钱钟书和钱瑗的深情回忆",
+    "cover": "/img/covers/book-66.webp"
+  },
+  {
+    "id": 67,
+    "name": "目送",
+    "author": "龙应台",
+    "price": 36.0,
+    "category": "文学",
+    "stock": 65,
+    "description": "关于亲情、生命与告别的散文集",
+    "cover": "/img/covers/book-67.webp"
+  },
+  {
+    "id": 68,
+    "name": "撒哈拉的故事",
+    "author": "三毛",
+    "price": 32.0,
+    "category": "文学",
+    "stock": 78,
+    "description": "三毛在撒哈拉沙漠的生活点滴",
+    "cover": "/img/covers/book-68.webp"
+  },
+  {
+    "id": 69,
+    "name": "文化苦旅",
+    "author": "余秋雨",
+    "price": 42.0,
+    "category": "文学",
+    "stock": 60,
+    "description": "行走中国文化遗迹的精神旅程",
+    "cover": "/img/covers/book-69.webp"
+  },
+  {
+    "id": 71,
+    "name": "1984",
+    "author": "乔治·奥威尔",
+    "price": 35.0,
+    "category": "文学",
+    "stock": 90,
+    "description": "反乌托邦经典，老大哥在看着你",
+    "cover": "/img/covers/book-71.webp"
+  },
+  {
+    "id": 72,
+    "name": "动物农场",
+    "author": "乔治·奥威尔",
+    "price": 28.0,
+    "category": "文学",
+    "stock": 85,
+    "description": "动物推翻人类统治后建立的新秩序",
+    "cover": "/img/covers/book-72.webp"
+  },
+  {
+    "id": 73,
+    "name": "老人与海",
+    "author": "海明威",
+    "price": 30.0,
+    "category": "文学",
+    "stock": 78,
+    "description": "一个老人与大海搏斗的硬汉故事",
+    "cover": "/img/covers/book-73.webp"
+  },
+  {
+    "id": 74,
+    "name": "巴黎圣母院",
+    "author": "雨果",
+    "price": 48.0,
+    "category": "文学",
+    "stock": 50,
+    "description": "钟楼怪人卡西莫多的爱情与牺牲",
+    "cover": "/img/covers/book-74.webp"
+  },
+  {
+    "id": 75,
+    "name": "悲惨世界",
+    "author": "雨果",
+    "price": 68.0,
+    "category": "文学",
+    "stock": 45,
+    "description": "冉阿让的救赎之路，法国社会的恢弘画卷",
+    "cover": "/img/covers/book-75.webp"
+  },
+  {
+    "id": 76,
+    "name": "论语",
+    "author": "孔子",
+    "price": 29.8,
+    "category": "哲学",
+    "stock": 120,
+    "description": "儒家思想的经典著作，修身齐家治国平天下的智慧",
+    "cover": "/img/covers/book-76.webp"
+  },
+  {
+    "id": 77,
+    "name": "道德经",
+    "author": "老子",
+    "price": 25.0,
+    "category": "哲学",
+    "stock": 110,
+    "description": "道家思想的开山之作，道法自然的哲学智慧",
+    "cover": "/img/covers/book-77.webp"
+  },
+  {
+    "id": 78,
+    "name": "庄子",
+    "author": "庄周",
+    "price": 35.0,
+    "category": "哲学",
+    "stock": 85,
+    "description": "逍遥游、齐物论，庄子寓言中的哲学思辨",
+    "cover": "/img/covers/book-78.webp"
+  },
+  {
+    "id": 79,
+    "name": "孟子",
+    "author": "孟子",
+    "price": 32.0,
+    "category": "哲学",
+    "stock": 65,
+    "description": "性善论、仁政思想，儒家学说的发扬光大",
+    "cover": "/img/covers/book-79.webp"
+  },
+  {
+    "id": 80,
+    "name": "理想国",
+    "author": "柏拉图",
+    "price": 48.0,
+    "category": "哲学",
+    "stock": 55,
+    "description": "西方哲学的基础之作，关于正义与理想国家的对话",
+    "cover": "/img/covers/book-80.webp"
+  },
+  {
+    "id": 81,
+    "name": "存在与时间",
+    "author": "海德格尔",
+    "price": 68.0,
+    "category": "哲学",
+    "stock": 35,
+    "description": "存在主义哲学的奠基之作",
+    "cover": "/img/covers/book-81.webp"
+  },
+  {
+    "id": 82,
+    "name": "纯粹理性批判",
+    "author": "康德",
+    "price": 72.0,
+    "category": "哲学",
+    "stock": 30,
+    "description": "康德哲学三大批判之一，认识论的革命性著作",
+    "cover": "/img/covers/book-82.webp"
+  },
+  {
+    "id": 83,
+    "name": "查拉图斯特拉如是说",
+    "author": "尼采",
+    "price": 45.0,
+    "category": "哲学",
+    "stock": 42,
+    "description": "上帝已死，超人哲学，尼采的宣言式著作",
+    "cover": "/img/covers/book-83.webp"
+  },
+  {
+    "id": 84,
+    "name": "苏菲的世界",
+    "author": "乔斯坦·贾德",
+    "price": 39.0,
+    "category": "哲学",
+    "stock": 95,
+    "description": "以小说形式讲述西方哲学史，哲学入门佳作",
+    "cover": "/img/covers/book-84.webp"
+  },
+  {
+    "id": 85,
+    "name": "中国哲学简史",
+    "author": "冯友兰",
+    "price": 58.0,
+    "category": "哲学",
+    "stock": 60,
+    "description": "中国哲学的系统梳理，从诸子百家到宋明理学",
+    "cover": "/img/covers/book-85.webp"
+  },
+  {
+    "id": 86,
+    "name": "周易",
+    "author": "姬昌",
+    "price": 38.0,
+    "category": "哲学",
+    "stock": 48,
+    "description": "群经之首，中国哲学的源头",
+    "cover": "/img/covers/book-86.webp"
+  },
+  {
+    "id": 87,
+    "name": "传习录",
+    "author": "王阳明",
+    "price": 36.0,
+    "category": "哲学",
+    "stock": 52,
+    "description": "知行合一，心即理，王阳明的哲学对话录",
+    "cover": "/img/covers/book-87.webp"
+  },
+  {
+    "id": 88,
+    "name": "沉思录",
+    "author": "马可·奥勒留",
+    "price": 32.0,
+    "category": "哲学",
+    "stock": 70,
+    "description": "罗马皇帝的哲学思考，斯多葛学派经典",
+    "cover": "/img/covers/book-88.webp"
+  },
+  {
+    "id": 89,
+    "name": "人性论",
+    "author": "大卫·休谟",
+    "price": 55.0,
+    "category": "哲学",
+    "stock": 28,
+    "description": "经验主义哲学的经典，对人性本质的深刻探讨",
+    "cover": "/img/covers/book-89.webp"
+  },
+  {
+    "id": 90,
+    "name": "哲学的故事",
+    "author": "威尔·杜兰特",
+    "price": 48.0,
+    "category": "哲学",
+    "stock": 58,
+    "description": "通俗易懂的西方哲学入门读物",
+    "cover": "/img/covers/book-90.webp"
+  },
+  {
+    "id": 91,
+    "name": "国富论",
+    "author": "亚当·斯密",
+    "price": 68.0,
+    "category": "经济",
+    "stock": 55,
+    "description": "现代经济学的奠基之作，看不见的手",
+    "cover": "/img/covers/book-91.webp"
+  },
+  {
+    "id": 92,
+    "name": "资本论",
+    "author": "卡尔·马克思",
+    "price": 88.0,
+    "category": "经济",
+    "stock": 40,
+    "description": "马克思主义政治经济学的经典巨著",
+    "cover": "/img/covers/book-92.webp"
+  },
+  {
+    "id": 93,
+    "name": "经济学原理·微观经济学",
+    "author": "曼昆",
+    "price": 88.0,
+    "category": "经济",
+    "stock": 120,
+    "description": "全球最流行的经济学教材之一",
+    "cover": "/img/covers/book-93.webp"
+  },
+  {
+    "id": 94,
+    "name": "经济学原理·宏观经济学",
+    "author": "曼昆",
+    "price": 88.0,
+    "category": "经济",
+    "stock": 110,
+    "description": "宏观经济学的入门圣经",
+    "cover": "/img/covers/book-94.webp"
+  },
+  {
+    "id": 95,
+    "name": "穷查理宝典",
+    "author": "彼得·考夫曼",
+    "price": 108.0,
+    "category": "经济",
+    "stock": 75,
+    "description": "查理·芒格的智慧箴言录，投资与人生的多元思维模型",
+    "cover": "/img/covers/book-95.webp"
+  },
+  {
+    "id": 96,
+    "name": "黑天鹅",
+    "author": "纳西姆·塔勒布",
+    "price": 49.0,
+    "category": "经济",
+    "stock": 68,
+    "description": "如何应对不可预知的随机事件",
+    "cover": "/img/covers/book-96.webp"
+  },
+  {
+    "id": 97,
+    "name": "思考，快与慢",
+    "author": "丹尼尔·卡尼曼",
+    "price": 68.0,
+    "category": "经济",
+    "stock": 80,
+    "description": "行为经济学经典，揭示人类决策的认知偏差",
+    "cover": "/img/covers/book-97.webp"
+  },
+  {
+    "id": 98,
+    "name": "货币战争",
+    "author": "宋鸿兵",
+    "price": 45.0,
+    "category": "经济",
+    "stock": 95,
+    "description": "国际金融背后的权力博弈",
+    "cover": "/img/covers/book-98.webp"
+  },
+  {
+    "id": 99,
+    "name": "薛兆丰经济学讲义",
+    "author": "薛兆丰",
+    "price": 68.0,
+    "category": "经济",
+    "stock": 140,
+    "description": "来自北大经济学课堂的通俗讲义",
+    "cover": "/img/covers/book-99.webp"
+  },
+  {
+    "id": 100,
+    "name": "创新者的窘境",
+    "author": "克莱顿·克里斯坦森",
+    "price": 58.0,
+    "category": "经济",
+    "stock": 45,
+    "description": "为什么优秀的大公司会在创新中失败",
+    "cover": "/img/covers/book-100.webp"
+  },
+  {
+    "id": 101,
+    "name": "鬼吹灯·精绝古城",
+    "author": "天下霸唱",
+    "price": 32.0,
+    "category": "小说",
+    "stock": 100,
+    "description": "胡八一和王胖子的盗墓探险之旅",
+    "cover": "/img/covers/book-101.webp"
+  },
+  {
+    "id": 102,
+    "name": "鬼吹灯·云南虫谷",
+    "author": "天下霸唱",
+    "price": 32.0,
+    "category": "小说",
+    "stock": 95,
+    "description": "深入云南古滇国献王墓的惊险之旅",
+    "cover": "/img/covers/book-102.webp"
+  },
+  {
+    "id": 103,
+    "name": "盗墓笔记",
+    "author": "南派三叔",
+    "price": 36.0,
+    "category": "小说",
+    "stock": 110,
+    "description": "张起灵和吴邪的盗墓冒险故事",
+    "cover": "/img/covers/book-103.webp"
+  },
+  {
+    "id": 104,
+    "name": "长安十二时辰",
+    "author": "马伯庸",
+    "price": 48.0,
+    "category": "小说",
+    "stock": 75,
+    "description": "在一天之内拯救长安城的反恐故事",
+    "cover": "/img/covers/book-104.webp"
+  },
+  {
+    "id": 105,
+    "name": "龙族Ⅰ·火之晨曦",
+    "author": "江南",
+    "price": 35.0,
+    "category": "小说",
+    "stock": 85,
+    "description": "少年路明非进入卡塞尔学院的奇幻冒险",
+    "cover": "/img/covers/book-105.webp"
+  },
+  {
+    "id": 106,
+    "name": "龙族Ⅱ·悼亡者之瞳",
+    "author": "江南",
+    "price": 35.0,
+    "category": "小说",
+    "stock": 80,
+    "description": "龙族世界的真相逐渐浮出水面",
+    "cover": "/img/covers/book-106.webp"
+  },
+  {
+    "id": 107,
+    "name": "饥饿游戏",
+    "author": "苏珊·柯林斯",
+    "price": 38.0,
+    "category": "小说",
+    "stock": 62,
+    "description": "帕纳姆国度的生死竞技",
+    "cover": "/img/covers/book-107.webp"
+  },
+  {
+    "id": 108,
+    "name": "哈利·波特与魔法石",
+    "author": "J.K.罗琳",
+    "price": 42.0,
+    "category": "小说",
+    "stock": 150,
+    "description": "大难不死的男孩进入魔法世界的传奇开端",
+    "cover": "/img/covers/book-108.webp"
+  },
+  {
+    "id": 109,
+    "name": "哈利·波特与阿兹卡班的囚徒",
+    "author": "J.K.罗琳",
+    "price": 45.0,
+    "category": "小说",
+    "stock": 140,
+    "description": "哈利在阿兹卡班的第三年，小天狼星布莱克越狱",
+    "cover": "/img/covers/book-109.webp"
+  },
+  {
+    "id": 110,
+    "name": "指环王·护戒使者",
+    "author": "J.R.R.托尔金",
+    "price": 52.0,
+    "category": "小说",
+    "stock": 68,
+    "description": "魔戒远征队踏上摧毁至尊魔戒的旅程",
+    "cover": "/img/covers/book-110.webp"
+  },
+  {
+    "id": 111,
+    "name": "悟空传",
+    "author": "今何在",
+    "price": 28.0,
+    "category": "小说",
+    "stock": 90,
+    "description": "我要这天，再遮不住我眼，西游故事的颠覆性重构",
+    "cover": "/img/covers/book-111.webp"
+  },
+  {
+    "id": 112,
+    "name": "微微一笑很倾城",
+    "author": "顾漫",
+    "price": 28.0,
+    "category": "小说",
+    "stock": 120,
+    "description": "网游与现实交织的甜蜜爱情故事",
+    "cover": "/img/covers/book-112.webp"
+  },
+  {
+    "id": 113,
+    "name": "数据密集型应用系统设计",
+    "author": "马丁·科勒普曼",
+    "price": 138.0,
+    "category": "编程",
+    "stock": 55,
+    "description": "分布式系统的权威指南，数据系统的设计原理",
+    "cover": "/img/covers/book-113.webp"
+  },
+  {
+    "id": 114,
+    "name": "程序员修炼之道",
+    "author": "安德鲁·亨特",
+    "price": 55.0,
+    "category": "编程",
+    "stock": 78,
+    "description": "程序员自我提升的经典之作",
+    "cover": "/img/covers/book-114.webp"
+  },
+  {
+    "id": 115,
+    "name": "Python网络爬虫从入门到实践",
+    "author": "唐松",
+    "price": 59.0,
+    "category": "编程",
+    "stock": 90,
+    "description": "手把手教你编写Python爬虫，抓取网络数据",
+    "cover": "/img/covers/book-115.webp"
+  },
+  {
+    "id": 116,
+    "name": "Go语言程序设计",
+    "author": "艾伦·多诺万",
+    "price": 79.0,
+    "category": "编程",
+    "stock": 65,
+    "description": "Go语言的权威入门教程，来自Google官方团队",
+    "cover": "/img/covers/book-116.webp"
+  },
+  {
+    "id": 118,
+    "name": "潜规则",
+    "author": "吴思",
+    "price": 38.0,
+    "category": "历史",
+    "stock": 55,
+    "description": "中国历史中的真实游戏规则",
+    "cover": "/img/covers/book-118.webp"
+  },
+  {
+    "id": 119,
+    "name": "血酬定律",
+    "author": "吴思",
+    "price": 36.0,
+    "category": "历史",
+    "stock": 48,
+    "description": "中国历史中的生存博弈",
+    "cover": "/img/covers/book-119.webp"
+  },
+  {
+    "id": 120,
+    "name": "丝绸之路",
+    "author": "彼得·弗兰科潘",
+    "price": 88.0,
+    "category": "历史",
+    "stock": 42,
+    "description": "一部全新的世界史，以丝绸之路为中心的文明交流史",
+    "cover": "/img/covers/book-120.webp"
+  }
+]

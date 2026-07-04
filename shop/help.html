@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帮助中心 - 在线书城</title>
+    <link rel="stylesheet" href="../bootstrap-5.3.8-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../css/shop.css" />
+    <style>
+        .help-hero {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 36px;
+            margin-bottom: 28px;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(220,165,78,.16), transparent 34%),
+                linear-gradient(135deg, rgba(15,23,42,.78), rgba(9,13,27,.58));
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+        .help-hero::after {
+            content: 'HELP';
+            position: absolute;
+            right: 30px;
+            bottom: -14px;
+            font-size: 78px;
+            font-weight: 900;
+            letter-spacing: 10px;
+            color: rgba(255,255,255,.035);
+            pointer-events: none;
+        }
+        .help-hero h1 { font-size: 30px; font-weight: 800; margin: 0 0 10px; letter-spacing: -.5px; }
+        .help-hero p { margin: 0; color: var(--text-secondary); max-width: 720px; }
+        .help-panel {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-md);
+            padding: 24px;
+        }
+        .help-kicker { color: var(--accent-strong); font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 8px; }
+        .help-section-title { font-size: 18px; font-weight: 800; margin: 0 0 16px; }
+        .guide-list { display: grid; gap: 12px; }
+        .guide-step {
+            display: flex;
+            gap: 13px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: rgba(255,255,255,.03);
+        }
+        .guide-step .step-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-glow);
+            color: var(--accent-strong);
+            flex-shrink: 0;
+        }
+        .guide-step strong { display: block; color: var(--text); margin-bottom: 2px; }
+        .guide-step span { color: var(--text-muted); font-size: 13px; }
+        .help-alert {
+            border: 1px solid rgba(220,165,78,.22);
+            background: rgba(220,165,78,.08);
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+        }
+        .breadcrumb { --bs-breadcrumb-divider-color: var(--text-muted); margin-bottom: 18px; }
+        .breadcrumb-item, .breadcrumb-item a { color: var(--text-muted); }
+        .breadcrumb-item.active { color: var(--accent-strong); }
+        .accordion { --bs-accordion-border-width: 0; --bs-accordion-btn-focus-box-shadow: 0 0 0 3px var(--accent-glow-strong); }
+        .accordion-item {
+            background: transparent;
+            border: 1px solid var(--border) !important;
+            border-radius: var(--radius-md) !important;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .accordion-button {
+            background: rgba(255,255,255,.035);
+            color: var(--text);
+            font-weight: 800;
+            box-shadow: none;
+        }
+        .accordion-button:not(.collapsed) {
+            background: var(--accent-glow);
+            color: var(--accent-strong);
+            box-shadow: inset 0 -1px 0 var(--border);
+        }
+        .accordion-button::after { filter: invert(1) grayscale(1); opacity: .65; }
+        .accordion-body { color: var(--text-secondary); background: rgba(7,10,20,.36); line-height: 1.8; }
+        .contact-card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            background: rgba(255,255,255,.03);
+            height: 100%;
+        }
+        .contact-card strong { display: block; color: var(--text); margin-bottom: 5px; }
+        .contact-card span { color: var(--text-muted); font-size: 13px; }
+        @media (max-width: 768px) {
+            .help-hero { padding: 24px; border-radius: var(--radius-lg); }
+            .help-hero h1 { font-size: 24px; }
+            .help-panel { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="shop-header">
+        <div class="logo" onclick="location.href='home.html'">📚 在线<span>书城</span></div>
+        <nav class="shop-nav">
+            <a href="home.html"><span class="nav-label">首页</span></a>
+            <a href="book-list.html"><span class="nav-label">全部图书</span></a>
+            <a href="search.html">🔎 <span class="nav-label">找书</span></a>
+            <a href="help.html" class="active">？<span class="nav-label">帮助</span></a>
+            <a href="cart.html" class="cart-link">🛒 <span class="nav-label">购物车</span><span class="cart-badge" style="display:none;">0</span></a>
+            <a href="profile.html">👤 <span class="nav-label">我的</span></a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题">🌓</button>
+        </nav>
+    </header>
+
+    <main class="shop-main">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="home.html">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">帮助中心</li>
+            </ol>
+        </nav>
+
+        <section class="help-hero">
+            <h1>把买书流程说清楚</h1>
+            <p>这里整理下单、配送、退换和求书说明。少一点营销话，多一点你真正需要知道的操作路径。</p>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <section class="help-panel h-100">
+                    <div class="help-kicker">Reading flow</div>
+                    <h2 class="help-section-title">购物流程</h2>
+                    <div class="guide-list">
+                        <div class="guide-step"><div class="step-icon">1</div><div><strong>找到图书</strong><span>从首页、全部图书或高级搜索进入详情页。</span></div></div>
+                        <div class="guide-step"><div class="step-icon">2</div><div><strong>加入购物车</strong><span>确认价格和库存后加入购物车，可随时调整数量。</span></div></div>
+                        <div class="guide-step"><div class="step-icon">3</div><div><strong>填写地址</strong><span>在结算页填写收货人、手机号和详细地址。</span></div></div>
+                        <div class="guide-step"><div class="step-icon">4</div><div><strong>查看订单</strong><span>提交成功后，在个人中心跟踪订单状态。</span></div></div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-lg-8">
+                <section class="help-panel">
+                    <div class="help-kicker">FAQ</div>
+                    <h2 class="help-section-title">常见问题</h2>
+                    <div class="alert help-alert" role="alert">如果你没有找到想看的书，可以在首页点击“求书”，后台会在求书管理中看到你的请求。</div>
+                    <div class="accordion" id="helpAccordion">
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="true" aria-controls="faqOne">如何搜索一本书？</button></h3>
+                            <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#helpAccordion"><div class="accordion-body">你可以在“全部图书”中使用快速搜索，也可以进入“找书”页面，按关键词、分类、价格区间和排序组合筛选。</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo" aria-expanded="false" aria-controls="faqTwo">订单提交后在哪里查看？</button></h3>
+                            <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#helpAccordion"><div class="accordion-body">订单会保存在浏览器本地记录中。进入“我的”或“个人中心”可以查看最近订单、金额、收货信息和当前状态。</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree" aria-expanded="false" aria-controls="faqThree">为什么需要先登录才能加购？</button></h3>
+                            <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#helpAccordion"><div class="accordion-body">购物车和订单需要绑定当前用户，未登录时系统会引导你先登录，并在登录后继续浏览书城。</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFour" aria-expanded="false" aria-controls="faqFour">库存不足怎么办？</button></h3>
+                            <div id="faqFour" class="accordion-collapse collapse" data-bs-parent="#helpAccordion"><div class="accordion-body">如果库存较少，建议尽快下单。后台的图书统计页会标记低库存书目，方便管理员及时补货。</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFive" aria-expanded="false" aria-controls="faqFive">支持退换货吗？</button></h3>
+                            <div id="faqFive" class="accordion-collapse collapse" data-bs-parent="#helpAccordion"><div class="accordion-body">演示系统不连接真实物流。正式业务中，未拆封图书可按订单规则申请退换；教材、定制或明显使用痕迹的图书通常不支持退换。</div></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <section class="help-panel mt-4">
+            <div class="help-kicker">Contact</div>
+            <h2 class="help-section-title">需要人工处理的情况</h2>
+            <div class="row g-3">
+                <div class="col-md-4"><div class="contact-card"><strong>订单异常</strong><span>订单金额、状态或地址显示异常时，请提供订单号。</span></div></div>
+                <div class="col-md-4"><div class="contact-card"><strong>求书反馈</strong><span>写清书名、作者和推荐理由，管理员更容易处理。</span></div></div>
+                <div class="col-md-4"><div class="contact-card"><strong>账户问题</strong><span>无法登录或资料错误时，先确认手机号和用户名。</span></div></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="shop-footer">&copy; 2025 在线书城 &nbsp;|&nbsp; All Rights Reserved</footer>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/shop.js"></script>
+    <script>
+        $(document).ready(function () {
+            var savedTheme = localStorage.getItem('currentTheme');
+            if (savedTheme === 'light') $('body').addClass('light-theme');
+            $('#themeToggleBtn').click(function () {
+                $('body').toggleClass('light-theme');
+                localStorage.setItem('currentTheme', $('body').hasClass('light-theme') ? 'light' : 'dark');
+            });
+            CartManager.updateBadge();
+        });
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

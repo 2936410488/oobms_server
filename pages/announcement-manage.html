@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>系统公告管理</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+        .announcement-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+        .announcement-card { border: 1px solid var(--clr-border); border-radius: var(--radius-md); background: var(--clr-surface); padding: 16px; margin-bottom: 12px; transition: all var(--transition); }
+        .announcement-card:hover { border-color: rgba(220, 165, 78, 0.3); }
+        .announcement-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+        .announcement-card h4 { margin: 0; font-size: 15px; color: var(--clr-text); line-height: 1.4; }
+        .announcement-card p { margin: 0; color: var(--clr-text-secondary); font-size: 13px; line-height: 1.8; white-space: pre-line; }
+        .announcement-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; color: var(--clr-text-muted); font-size: 12px; }
+        .announcement-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .preview-card { position: sticky; top: 24px; padding: 20px; }
+        .preview-box { border: 1px solid var(--clr-border); border-radius: var(--radius-md); background: rgba(255,255,255,0.04); padding: 16px; }
+        .preview-box h4 { margin: 0 0 8px; color: var(--clr-text); font-size: 15px; }
+        .preview-box p { margin: 0; color: var(--clr-text-secondary); line-height: 1.8; font-size: 13px; white-space: pre-line; }
+        .preview-time { display: block; margin-top: 10px; color: var(--clr-text-muted); font-size: 12px; }
+        .tag-important { background: rgba(248, 113, 113, 0.1); color: var(--clr-danger); }
+        .tag-normal { background: rgba(96, 165, 250, 0.1); color: #60a5fa; }
+        .tag-draft { background: rgba(255, 255, 255, 0.05); color: var(--clr-text-muted); }
+        .server-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; border:1px solid var(--clr-border); color:var(--clr-primary); background:var(--clr-primary-glow); font-size:12px; font-weight:700; }
+        @media (max-width: 900px) { .announcement-layout { grid-template-columns: 1fr; } .preview-card { position: static; } }
+    </style>
+</head>
+<body>
+    <div class="announcement-layout">
+        <div class="card" style="padding:24px;">
+            <div class="section-header" style="border-bottom:1px solid var(--clr-border);padding-bottom:14px;margin-bottom:16px;">
+                <h3 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:0;">🔔 系统公告管理 <span class="server-badge">写入 data/announcements.json</span></h3>
+                <button class="btn-primary" onclick="openForm()">➕ 撰写公告</button>
+            </div>
+            <p class="page-desc">发布后的公告会显示在商城右上角消息中心的「系统公告」里。</p>
+            <div class="filter-bar">
+                <select id="statusFilter" onchange="renderAnnouncements()">
+                    <option value="全部">全部公告</option>
+                    <option value="published">已发布</option>
+                    <option value="draft">草稿</option>
+                </select>
+                <span class="filter-count" id="announcementCount"></span>
+            </div>
+            <div id="announcementList"><div class="state-loading">加载中...</div></div>
+        </div>
+
+        <div class="card preview-card">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:14px;">前台预览</h3>
+            <div class="preview-box" id="announcementPreview">
+                <h4>公告标题</h4>
+                <p>公告内容会显示在这里。</p>
+                <span class="preview-time">发布时间</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="formOverlay" style="display:none;">
+        <div class="modal-box" style="width:560px;max-width:92vw;">
+            <span class="modal-close" onclick="closeForm()">&times;</span>
+            <h3 id="formTitle" style="font-size:16px;font-weight:700;margin-bottom:20px;">撰写公告</h3>
+            <input type="hidden" id="editId" value="" />
+            <div class="form-group">
+                <label>标题 <span class="required-star">*</span></label>
+                <input type="text" id="announcementTitle" placeholder="如：春节发货安排" maxlength="60" />
+                <div class="error-message" id="announcementTitleError"></div>
+            </div>
+            <div class="form-group">
+                <label>内容 <span class="required-star">*</span></label>
+                <textarea id="announcementContent" rows="6" placeholder="请输入公告内容"></textarea>
+                <div class="error-message" id="announcementContentError"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>级别</label>
+                    <select id="announcementLevel">
+                        <option value="normal">普通</option>
+                        <option value="important">重要</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="announcementStatus">
+                        <option value="published">发布</option>
+                        <option value="draft">草稿</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn-cancel" onclick="closeForm()">取消</button>
+                <button class="btn-save" onclick="saveAnnouncement()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        var announcementsCache = [];
+
+        $(document).ready(function () {
+            loadAnnouncements();
+            bindPreview();
+        });
+
+        function api(method, url, data) {
+            return $.ajax({
+                url: url,
+                method: method,
+                data: data ? JSON.stringify(data) : undefined,
+                contentType: data ? 'application/json' : undefined,
+                dataType: 'json'
+            });
+        }
+
+        function escapeHtml(value) {
+            return $('<div>').text(value == null ? '' : value).html();
+        }
+
+        function loadAnnouncements() {
+            api('GET', '/api/announcements').done(function (list) {
+                announcementsCache = Array.isArray(list) ? list : [];
+                renderAnnouncements();
+            }).fail(function () {
+                $('#announcementList').html('<div class="state-error">无法连接本地后端，请用 npm start 启动 oobms_server</div>');
+            });
+        }
+
+        function renderAnnouncements() {
+            var filter = $('#statusFilter').val();
+            var list = filter === '全部' ? announcementsCache : $.grep(announcementsCache, function (item) { return item.status === filter; });
+            $('#announcementCount').text('共 ' + list.length + ' 条');
+            if (!list.length) {
+                $('#announcementList').html('<div class="state-empty"><span class="empty-icon">🔔</span><p>暂无公告</p></div>');
+                return;
+            }
+            var html = '';
+            $.each(list, function (_, item) {
+                var levelClass = item.level === 'important' ? 'tag-important' : 'tag-normal';
+                var statusClass = item.status === 'draft' ? 'tag-draft' : 'tag-status-done';
+                var statusText = item.status === 'draft' ? '草稿' : '已发布';
+                var levelText = item.level === 'important' ? '重要' : '普通';
+                html += '<article class="announcement-card">'
+                    + '<div class="announcement-card-head">'
+                    + '<div><h4>' + escapeHtml(item.title || '未命名公告') + '</h4></div>'
+                    + '<div class="announcement-actions">'
+                    + '<button class="btn-sm btn-edit" onclick="openForm(\'' + item.id + '\')">编辑</button>'
+                    + '<button class="btn-sm btn-del" onclick="deleteAnnouncement(\'' + item.id + '\')">删除</button>'
+                    + '</div>'
+                    + '</div>'
+                    + '<p>' + escapeHtml(item.content || '') + '</p>'
+                    + '<div class="announcement-meta">'
+                    + '<span class="tag ' + levelClass + '">' + levelText + '</span>'
+                    + '<span class="tag ' + statusClass + '">' + statusText + '</span>'
+                    + '<span>创建：' + escapeHtml(item.createdAt || '') + '</span>'
+                    + '</div>'
+                    + '</article>';
+            });
+            $('#announcementList').html(html);
+        }
+
+        function findAnnouncement(id) {
+            return announcementsCache.find(function (item) { return item.id === id; });
+        }
+
+        function openForm(id) {
+            clearErrors();
+            $('#editId').val(id || '');
+            $('#formTitle').text(id ? '编辑公告' : '撰写公告');
+            var item = id ? findAnnouncement(id) : null;
+            $('#announcementTitle').val(item ? item.title : '');
+            $('#announcementContent').val(item ? item.content : '');
+            $('#announcementLevel').val(item ? (item.level || 'normal') : 'normal');
+            $('#announcementStatus').val(item ? (item.status || 'published') : 'published');
+            updatePreview();
+            $('#formOverlay').fadeIn(200);
+        }
+
+        function closeForm() {
+            $('#formOverlay').fadeOut(200);
+        }
+
+        function clearErrors() {
+            $('.error-message').removeClass('show').text('');
+            $('#announcementTitle, #announcementContent').removeClass('input-error');
+        }
+
+        function showFieldError(id, msg) {
+            $('#' + id).addClass('input-error');
+            $('#' + id + 'Error').text(msg).addClass('show');
+        }
+
+        function collectAnnouncement() {
+            return {
+                title: $.trim($('#announcementTitle').val()),
+                content: $.trim($('#announcementContent').val()),
+                level: $('#announcementLevel').val(),
+                status: $('#announcementStatus').val()
+            };
+        }
+
+        function saveAnnouncement() {
+            clearErrors();
+            var item = collectAnnouncement();
+            if (!item.title) { showFieldError('announcementTitle', '请输入标题'); return; }
+            if (!item.content) { showFieldError('announcementContent', '请输入内容'); return; }
+            var id = $('#editId').val();
+            var request = id ? api('PUT', '/api/announcements/' + id, item) : api('POST', '/api/announcements', item);
+            request.done(function () {
+                closeForm();
+                loadAnnouncements();
+            }).fail(function (xhr) {
+                alert('保存失败：' + ((xhr.responseJSON && xhr.responseJSON.error) || '服务器错误'));
+            });
+        }
+
+        function deleteAnnouncement(id) {
+            if (!confirm('确定删除该系统公告吗？')) return;
+            api('DELETE', '/api/announcements/' + id).done(loadAnnouncements).fail(function (xhr) {
+                alert('删除失败：' + ((xhr.responseJSON && xhr.responseJSON.error) || '服务器错误'));
+            });
+        }
+
+        function bindPreview() {
+            $('#announcementTitle, #announcementContent, #announcementLevel, #announcementStatus').on('input change', updatePreview);
+        }
+
+        function updatePreview() {
+            var title = $.trim($('#announcementTitle').val()) || '公告标题';
+            var content = $.trim($('#announcementContent').val()) || '公告内容会显示在这里。';
+            var status = $('#announcementStatus').val() === 'draft' ? '草稿，不会在前台展示' : '发布后展示在消息中心';
+            $('#announcementPreview').html(
+                '<h4>' + escapeHtml(title) + '</h4>'
+                + '<p>' + escapeHtml(content) + '</p>'
+                + '<span class="preview-time">' + status + '</span>'
+            );
+        }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

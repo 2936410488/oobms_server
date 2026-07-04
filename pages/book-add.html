@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>添加图书</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+        .cover-preview-box {
+            width: 90px; height: 125px;
+            border: 1.5px solid var(--clr-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--clr-bg);
+            flex-shrink: 0;
+        }
+        .cover-flex {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .cover-flex .main-area { flex: 1; }
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--clr-text-muted);
+            margin: 8px 0;
+        }
+        .or-divider span { border-bottom: 1px solid var(--clr-border); flex: 1; }
+        .hint-text {
+            font-size: 12px;
+            color: var(--clr-text-muted);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card" style="padding:28px 30px;max-width:620px;margin:0 auto;">
+        <a href="book-list.html" class="back-link">&larr; 返回图书列表</a>
+        <h3 id="formTitle" style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:20px;border-bottom:1px solid var(--clr-border);padding-bottom:14px;">➕ 新增图书</h3>
+        <form id="bookForm">
+            <input type="hidden" id="bookId" value="" />
+            <div class="form-row">
+                <div class="form-group">
+                    <label>书名 <span class="required-star">*</span></label>
+                    <input type="text" id="bookName" placeholder="请输入书名" required />
+                </div>
+                <div class="form-group">
+                    <label>作者 <span class="required-star">*</span></label>
+                    <input type="text" id="bookAuthor" placeholder="请输入作者" required />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>价格 <span class="required-star">*</span></label>
+                    <input type="number" id="bookPrice" placeholder="请输入价格" step="0.01" min="0" required />
+                </div>
+                <div class="form-group">
+                    <label>库存 <span class="required-star">*</span></label>
+                    <input type="number" id="bookStock" placeholder="请输入库存数量" min="0" required />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>分类 <span class="required-star">*</span></label>
+                <select id="bookCategory" required>
+                    <option value="">请选择分类</option>
+                    <option value="科幻">科幻</option>
+                    <option value="小说">小说</option>
+                    <option value="编程">编程</option>
+                    <option value="历史">历史</option>
+                    <option value="文学">文学</option>
+                    <option value="哲学">哲学</option>
+                    <option value="经济">经济</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>简介</label>
+                <textarea id="bookDesc" rows="4" placeholder="请输入图书简介"></textarea>
+            </div>
+            <div class="form-group">
+                <label>封面图片</label>
+                <div class="cover-flex">
+                    <div class="main-area">
+                        <div style="margin-bottom:8px;">
+                            <input type="file" id="bookCover" accept="image/*" style="padding:8px;border:1.5px solid var(--clr-border);border-radius:var(--radius-md);width:100%;box-sizing:border-box;font-size:13px;" />
+                        </div>
+                        <div class="or-divider"><span></span><span>或</span><span></span></div>
+                        <div>
+                            <input type="text" id="bookCoverUrl" placeholder="输入图片 URL 链接" style="padding:10px 12px;border:1.5px solid var(--clr-border);border-radius:var(--radius-md);width:100%;box-sizing:border-box;font-size:13px;" />
+                        </div>
+                        <div class="hint-text">支持 JPG / PNG / GIF，建议尺寸 180×250。上传文件优先于 URL</div>
+                    </div>
+                    <div class="cover-preview-box" id="coverPreview">
+                        <span style="color:var(--clr-text-muted);font-size:12px;">预览</span>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary" id="submitBtn" style="width:100%;justify-content:center;margin-top:8px;">保存图书</button>
+        </form>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var editId = null;
+            var coverDataUrl = null;
+            var coverUrl = '';
+
+            $('#bookCover').on('change', function () {
+                var file = this.files[0];
+                if (!file) {
+                    coverDataUrl = null;
+                    if (coverUrl) {
+                        $('#coverPreview').html('<img src="' + coverUrl + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.src=\'\';this.parentNode.innerHTML=\'<span style=color:var(--clr-text-muted);font-size:12px;>加载失败</span>\'" />');
+                    } else {
+                        $('#coverPreview').html('<span style="color:var(--clr-text-muted);font-size:12px;">预览</span>');
+                    }
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    coverDataUrl = e.target.result;
+                    coverUrl = '';
+                    $('#bookCoverUrl').val('');
+                    $('#coverPreview').html('<img src="' + coverDataUrl + '" style="width:100%;height:100%;object-fit:cover;" />');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            var urlTimer = null;
+            $('#bookCoverUrl').on('input', function () {
+                var val = $.trim($(this).val());
+                if (urlTimer) clearTimeout(urlTimer);
+                if (!val) {
+                    coverUrl = '';
+                    if (coverDataUrl) {
+                        $('#coverPreview').html('<img src="' + coverDataUrl + '" style="width:100%;height:100%;object-fit:cover;" />');
+                    } else {
+                        $('#coverPreview').html('<span style="color:var(--clr-text-muted);font-size:12px;">预览</span>');
+                    }
+                    return;
+                }
+                urlTimer = setTimeout(function () {
+                    coverUrl = val;
+                    coverDataUrl = null;
+                    $('#bookCover').val('');
+                    $('#coverPreview').html('<img src="' + coverUrl + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span style=color:var(--clr-danger);font-size:12px;>URL 无效</span>\'" />');
+                }, 400);
+            });
+
+            var params = new URLSearchParams(window.location.search);
+            var idParam = params.get('id');
+            if (idParam) {
+                editId = parseInt(idParam);
+                $('#formTitle').text('✏️ 编辑图书');
+                $('#submitBtn').text('更新图书');
+                var books = getBooks();
+                var book = null;
+                $.each(books, function (i, b) {
+                    if (b.id === editId) { book = b; return false; }
+                });
+                if (book) {
+                    $('#bookId').val(book.id);
+                    $('#bookName').val(book.name);
+                    $('#bookAuthor').val(book.author);
+                    $('#bookPrice').val(book.price);
+                    $('#bookStock').val(book.stock);
+                    $('#bookCategory').val(book.category);
+                    $('#bookDesc').val(book.description || '');
+                    if (book.cover) {
+                        if (book.cover.indexOf('data:') === 0 || book.cover.indexOf('/img/') === 0 || book.cover.indexOf('img/') === 0) {
+                            $('#coverPreview').html('<img src="' + book.cover + '" style="width:100%;height:100%;object-fit:cover;" />');
+                        }
+                    }
+                } else {
+                    alert('未找到该图书');
+                    window.location.href = 'book-list.html';
+                }
+            }
+
+            $('#bookForm').submit(function (e) {
+                e.preventDefault();
+                var name = $.trim($('#bookName').val());
+                var author = $.trim($('#bookAuthor').val());
+                var price = parseFloat($('#bookPrice').val());
+                var stock = parseInt($('#bookStock').val());
+                var category = $('#bookCategory').val();
+                var description = $.trim($('#bookDesc').val());
+                if (!name) { alert('请输入书名'); return; }
+                if (!author) { alert('请输入作者'); return; }
+                if (isNaN(price) || price <= 0) { alert('请输入有效价格'); return; }
+                if (isNaN(stock) || stock < 0) { alert('请输入有效库存'); return; }
+                if (!category) { alert('请选择分类'); return; }
+                var books = getBooks();
+                if (editId) {
+                    $.each(books, function (i, b) {
+                        if (b.id === editId) {
+                            b.name = name; b.author = author; b.price = price; b.stock = stock;
+                            b.category = category; b.description = description;
+                            if (coverDataUrl) b.cover = coverDataUrl;
+                            else if (coverUrl) b.cover = coverUrl;
+                            return false;
+                        }
+                    });
+                } else {
+                    var maxId = 0;
+                    $.each(books, function (i, b) { if (b.id > maxId) maxId = b.id; });
+                    books.push({ id: maxId + 1, name: name, author: author, price: price, stock: stock, category: category, description: description, cover: coverDataUrl || coverUrl || '' });
+                }
+                saveBooks(books);
+                alert(editId ? '✅ 图书更新成功！' : '✅ 图书添加成功！');
+                window.location.href = 'book-list.html';
+            });
+        });
+
+        function getBooks() {
+            var data = localStorage.getItem('adminBooks');
+            if (data) { try { return JSON.parse(data); } catch(e) {} }
+            var books = null;
+            $.ajax({ url: '../data/books.json', type: 'GET', dataType: 'json', async: false, success: function (b) { books = b; }, error: function () { books = []; } });
+            if (books && books.length > 0) localStorage.setItem('adminBooks', JSON.stringify(books));
+            return books || [];
+        }
+
+        function saveBooks(books) { localStorage.setItem('adminBooks', JSON.stringify(books)); }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

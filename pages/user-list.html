@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+        .avatar-mini { display: inline-flex; width: 32px; height: 32px; border-radius: 50%; background: var(--clr-brand); color: #fff; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; overflow:hidden; }
+        .avatar-mini img { width:100%; height:100%; object-fit:cover; }
+        .drag-handle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--clr-border); border-radius: var(--radius-sm); color: var(--clr-text-muted); background: rgba(255,255,255,0.03); cursor: grab; user-select: none; }
+        .drag-handle:active { cursor: grabbing; }
+        .sortable-row-placeholder td { height: 52px; border: 1.5px dashed var(--clr-primary) !important; background: var(--clr-primary-glow) !important; }
+        .sortable-row-helper { display: table; opacity: 0.92; box-shadow: var(--shadow-lg); background: var(--clr-surface-strong); }
+        .action-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-danger { background: #ef4444; color: #fff; border: none; }
+        .btn-danger:hover { background: #dc2626; }
+        .muted-tip { color: var(--clr-text-muted); font-size: 12px; margin-top: 8px; }
+        .server-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; border:1px solid var(--clr-border); color:var(--clr-primary); background:var(--clr-primary-glow); font-size:12px; font-weight:700; }
+        .form-row { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+        @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="card" style="padding:24px;">
+        <h3 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--clr-border);padding-bottom:14px;">👤 用户管理 <span class="server-badge">写入 data/user.json</span></h3>
+        <div class="section-header">
+            <div class="summary-bar" id="summaryBar"></div>
+            <button id="addUserBtn" class="btn-primary">➕ 新建用户</button>
+        </div>
+        <div class="muted-tip">本版本通过本地后端 API 直接保存到 <code>data/user.json</code>。可以新建、删除、修改 ID 和身份。</div>
+        <div id="userTableWrapper" style="margin-top:16px;"><div class="state-loading">加载中...</div></div>
+    </div>
+
+    <div id="userModal" class="modal-overlay" style="display:none;">
+        <div class="modal-box" style="width:560px;max-width:92vw;">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <h2 class="modal-title" id="modalTitle">新建用户</h2>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID</label>
+                        <input type="number" id="userId" min="1" placeholder="用户 ID" />
+                        <div class="error-message" id="userIdError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>角色 / 身份</label>
+                        <select id="userRole">
+                            <option value="普通用户">普通用户</option>
+                            <option value="编辑">编辑</option>
+                            <option value="管理员">管理员</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="username" placeholder="3-20个字符" />
+                        <div class="error-message" id="usernameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>手机号</label>
+                        <input type="tel" id="phone" placeholder="11位手机号" />
+                        <div class="error-message" id="phoneError"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="text" id="password" placeholder="6-20个字符" />
+                        <div class="error-message" id="passwordError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>头像文字</label>
+                        <input type="text" id="avatar" placeholder="默认取用户名首字母" />
+                    </div>
+                </div>
+                <button id="saveUserBtn" class="modal-btn">保存用户</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.min.js"></script>
+    <script>
+        var usersCache = [];
+        var editingOriginalId = null;
+
+        $(document).ready(function () {
+            loadUsers();
+            $('#addUserBtn').click(openAddModal);
+            $('#modalClose').click(closeModal);
+            $(document).on('click', function (e) { if ($(e.target).is('#userModal')) closeModal(); });
+            $(document).on('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+            $('#saveUserBtn').click(saveUser);
+        });
+
+        function api(method, url, data) {
+            return $.ajax({
+                url: url,
+                method: method,
+                data: data ? JSON.stringify(data) : undefined,
+                contentType: data ? 'application/json' : undefined,
+                dataType: 'json'
+            });
+        }
+        function escapeHtml(value) { return $('<div>').text(value == null ? '' : value).html(); }
+        function avatarHtml(user) {
+            var avatar = user.avatar || (user.username || 'U').charAt(0).toUpperCase();
+            if (avatar.indexOf && avatar.indexOf('data:') === 0) return '<span class="avatar-mini"><img src="' + avatar + '" alt="头像"></span>';
+            return '<span class="avatar-mini">' + escapeHtml(avatar) + '</span>';
+        }
+        function showError(id, msg) { $('#' + id).addClass('input-error'); $('#' + id + 'Error').text(msg).addClass('show'); }
+        function clearErrors() { $('.error-message').removeClass('show').text(''); $('.modal-body input').removeClass('input-error'); }
+        function closeModal() { $('#userModal').fadeOut(200); }
+        function openAddModal() {
+            editingOriginalId = null;
+            clearErrors();
+            $('#modalTitle').text('新建用户');
+            $('#username, #phone, #password, #avatar').val('');
+            $('#userRole').val('普通用户');
+            api('GET', '/api/users/next-id').done(function (res) { $('#userId').val(res.id); }).fail(function () { $('#userId').val(''); });
+            $('#userModal').fadeIn(200);
+        }
+        function openEditModal(id) {
+            var user = usersCache.find(function (item) { return Number(item.id) === Number(id); });
+            if (!user) return;
+            editingOriginalId = Number(user.id);
+            clearErrors();
+            $('#modalTitle').text('编辑用户：' + user.username);
+            $('#userId').val(user.id);
+            $('#username').val(user.username);
+            $('#phone').val(user.phone || '');
+            $('#password').val(user.password || '');
+            $('#userRole').val(user.role || '普通用户');
+            $('#avatar').val(user.avatar && user.avatar.indexOf('data:') === 0 ? user.avatar : (user.avatar || ''));
+            $('#userModal').fadeIn(200);
+        }
+        function collectUser() {
+            return {
+                id: Number($('#userId').val()),
+                username: $.trim($('#username').val()),
+                phone: $.trim($('#phone').val()),
+                password: $('#password').val(),
+                role: $('#userRole').val(),
+                avatar: $.trim($('#avatar').val()) || $.trim($('#username').val()).charAt(0).toUpperCase()
+            };
+        }
+        function validate(user) {
+            clearErrors();
+            var ok = true;
+            if (!Number.isInteger(user.id) || user.id <= 0) { showError('userId', 'ID 必须是大于 0 的整数'); ok = false; }
+            if (!user.username || user.username.length < 3 || user.username.length > 20) { showError('username', '用户名长度需为 3-20 个字符'); ok = false; }
+            if (!/^1\d{10}$/.test(user.phone)) { showError('phone', '请输入正确的11位手机号'); ok = false; }
+            if (!user.password || user.password.length < 6 || user.password.length > 20) { showError('password', '密码长度需为 6-20 个字符'); ok = false; }
+            return ok;
+        }
+        function saveUser() {
+            var user = collectUser();
+            if (!validate(user)) return;
+            var request = editingOriginalId == null ? api('POST', '/api/users', user) : api('PUT', '/api/users/' + editingOriginalId, user);
+            request.done(function () {
+                closeModal();
+                loadUsers();
+                updateCurrentUserIfNeeded(user, editingOriginalId);
+            }).fail(function (xhr) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.error) || '保存失败';
+                alert('❌ ' + msg);
+            });
+        }
+        function deleteUser(id) {
+            var user = usersCache.find(function (item) { return Number(item.id) === Number(id); });
+            if (!user) return;
+            if (!confirm('确定删除用户「' + user.username + '」？删除后会写入 data/user.json。')) return;
+            api('DELETE', '/api/users/' + id).done(function () {
+                loadUsers();
+                try {
+                    var current = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+                    if (current && Number(current.id) === Number(id)) sessionStorage.removeItem('currentUser');
+                } catch(e) {}
+            }).fail(function (xhr) {
+                alert('❌ ' + ((xhr.responseJSON && xhr.responseJSON.error) || '删除失败'));
+            });
+        }
+        function loadUsers() {
+            api('GET', '/api/users').done(function (users) {
+                usersCache = Array.isArray(users) ? users : [];
+                renderUsers(usersCache);
+            }).fail(function () {
+                $('#userTableWrapper').html('<div class="state-loading">无法连接本地后端，请用 npm start 启动 oobms_server</div>');
+            });
+        }
+        function applySavedUserOrder(users) {
+            var saved = JSON.parse(localStorage.getItem('adminUserListOrder') || '[]');
+            if (!saved.length) return users;
+            var byId = {};
+            $.each(users, function (_, user) { byId[user.id] = user; });
+            var ordered = [];
+            $.each(saved, function (_, id) { if (byId[id]) { ordered.push(byId[id]); delete byId[id]; } });
+            $.each(users, function (_, user) { if (byId[user.id]) ordered.push(user); });
+            return ordered;
+        }
+        function renderUsers(users) {
+            if (!users || users.length === 0) {
+                $('#summaryBar').empty();
+                $('#userTableWrapper').html('<div class="state-loading">暂无用户数据</div>');
+                return;
+            }
+            users = applySavedUserOrder(users.slice());
+            var total = users.length;
+            var adminCount = users.filter(function (u) { return u.role === '管理员'; }).length;
+            var editorCount = users.filter(function (u) { return u.role === '编辑'; }).length;
+            $('#summaryBar').html(
+                '<div class="summary-item"><div class="num">' + total + '</div><div class="label">总用户数</div></div>'
+                + '<div class="summary-item"><div class="num">' + adminCount + '</div><div class="label">管理员</div></div>'
+                + '<div class="summary-item"><div class="num">' + editorCount + '</div><div class="label">编辑</div></div>'
+                + '<div class="summary-item"><div class="num">' + (total - adminCount - editorCount) + '</div><div class="label">普通用户</div></div>'
+            );
+            var html = '<table class="data-table draggable-table"><thead><tr>'
+                + '<th>拖拽</th><th>头像</th><th>用户名</th><th>身份</th><th>手机号</th><th>ID</th><th>操作</th>'
+                + '</tr></thead><tbody>';
+            $.each(users, function (_, user) {
+                var roleClass = user.role === '管理员' ? 'tag-role-admin' : (user.role === '编辑' ? 'tag-role-editor' : 'tag-role-user');
+                html += '<tr data-user-id="' + user.id + '">'
+                    + '<td><span class="drag-handle" title="拖拽换位">↕</span></td>'
+                    + '<td>' + avatarHtml(user) + '</td>'
+                    + '<td><strong>' + escapeHtml(user.username) + '</strong></td>'
+                    + '<td><span class="tag ' + roleClass + '">' + escapeHtml(user.role || '普通用户') + '</span></td>'
+                    + '<td>' + escapeHtml(user.phone || '未设置') + '</td>'
+                    + '<td>' + escapeHtml(user.id) + '</td>'
+                    + '<td><div class="action-group"><button class="btn-sm btn-edit" onclick="openEditModal(' + user.id + ')">编辑</button><button class="btn-sm btn-danger" onclick="deleteUser(' + user.id + ')">删除</button></div></td>'
+                    + '</tr>';
+            });
+            html += '</tbody></table>';
+            $('#userTableWrapper').html(html);
+            initUserDragSort();
+        }
+        function updateCurrentUserIfNeeded(user, originalId) {
+            try {
+                var current = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+                if (current && (Number(current.id) === Number(originalId) || Number(current.id) === Number(user.id))) {
+                    sessionStorage.setItem('currentUser', JSON.stringify(user));
+                }
+            } catch(e) {}
+        }
+        function initUserDragSort() {
+            if (!$.fn.sortable) return;
+            $('#userTableWrapper tbody').sortable({
+                items: '> tr',
+                handle: '.drag-handle',
+                placeholder: 'sortable-row-placeholder',
+                helper: function (_, tr) {
+                    var $originals = tr.children();
+                    var $helper = tr.clone().addClass('sortable-row-helper');
+                    $helper.children().each(function (index) { $(this).width($originals.eq(index).width()); });
+                    return $helper;
+                },
+                forcePlaceholderSize: true,
+                tolerance: 'pointer',
+                update: function () {
+                    var order = $(this).children('tr').map(function () { return parseInt($(this).data('user-id'), 10); }).get();
+                    localStorage.setItem('adminUserListOrder', JSON.stringify(order));
+                }
+            });
+        }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

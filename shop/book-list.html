@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全部图书 - 在线书城</title>
+    <link rel="stylesheet" type="text/css" href="../css/shop.css" />
+</head>
+<body>
+
+    <!-- ====== 顶部导航 ====== -->
+    <header class="shop-header">
+        <div class="logo" onclick="location.href='index.html'">
+            📚 在线<span>书城</span>
+        </div>
+        <nav class="shop-nav">
+            <a href="home.html">🏠 <span class="nav-label">首页</span></a>
+            <a href="book-list.html" class="active">📚 <span class="nav-label">全部图书</span></a>
+            <a href="search.html">🔎 <span class="nav-label">找书</span></a>
+            <a href="help.html">？<span class="nav-label">帮助</span></a>
+            <a href="cart.html" class="cart-link">
+                🛒 <span class="nav-label">购物车</span>
+                <span class="cart-badge" style="display:none;">0</span>
+            </a>
+            <a href="profile.html">👤 <span class="nav-label">我的</span></a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题">🌓</button>
+        </nav>
+    </header>
+
+    <!-- ====== 主内容 ====== -->
+    <main class="shop-main">
+
+        <div class="page-title">
+            全部图书 <small>浏览所有可购买的图书</small>
+        </div>
+
+        <!-- 搜索栏 -->
+        <div class="search-bar" id="bookSearchBox">
+            <input type="text" id="searchInput" placeholder="搜索书名或作者..." autocomplete="off" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false" />
+            <button type="button" id="searchBtn">搜索</button>
+            <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="搜索建议"></div>
+        </div>
+
+        <!-- 分类标签 + 工具栏 -->
+        <div class="category-bar">
+            <div class="category-tabs" id="categoryTabs">
+                <button class="category-tab active" data-cat="全部">全部</button>
+            </div>
+            <div class="toolbar-group">
+                <button class="toolbar-btn" id="viewToggleBtn" title="切换视图">☰</button>
+                <div class="sort-wrapper">
+                    <button class="toolbar-btn" id="sortTriggerBtn">排序 ▾</button>
+                    <div class="sort-dropdown" id="sortDropdown">
+                        <div class="sort-option active" data-sort="default"><span>默认排序</span><span class="sort-icon">✓</span></div>
+                        <div class="sort-divider"></div>
+                        <div class="sort-option" data-sort="price-asc"><span>价格 ↑ 从低到高</span></div>
+                        <div class="sort-option" data-sort="price-desc"><span>价格 ↓ 从高到低</span></div>
+                        <div class="sort-divider"></div>
+                        <div class="sort-option" data-sort="name-asc"><span>书名 A-Z</span></div>
+                        <div class="sort-option" data-sort="name-desc"><span>书名 Z-A</span></div>
+                        <div class="sort-divider"></div>
+                        <div class="sort-option" data-sort="id-desc"><span>最新上架</span></div>
+                        <div class="sort-option" data-sort="id-asc"><span>最早上架</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图书网格 -->
+        <div class="book-grid" id="bookGrid">
+            <div class="state-message"><span class="state-icon">📚</span>加载中...</div>
+        </div>
+
+    </main>
+
+    <!-- ====== 页脚 ====== -->
+    <footer class="shop-footer">
+        &copy; 2025 在线书城 &nbsp;|&nbsp; All Rights Reserved
+    </footer>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/shop.js"></script>
+    <script>
+        $(document).ready(function () {
+            CartManager.updateBadge();
+
+            var currentPage = 1;
+            var pageSize = 20;
+            var allBooks = [];
+            var currentView = 'grid';
+            var currentSort = 'default';
+            var activeSuggestionIndex = -1;
+            var $searchInput = $('#searchInput');
+            var $suggestions = $('#searchSuggestions');
+
+            BookStore.load(function (books) {
+                allBooks = books;
+                var cats = BookStore.getCategories();
+                var $tabs = $('#categoryTabs');
+                $.each(cats, function (i, cat) {
+                    $tabs.append('<button class="category-tab" data-cat="' + cat + '">' + cat + '</button>');
+                });
+
+                $('.category-tab').click(function () {
+                    $('.category-tab').removeClass('active');
+                    $(this).addClass('active');
+                    currentPage = 1;
+                    filterBooks();
+                });
+
+                var initialCategory = new URLSearchParams(window.location.search).get('category');
+                if (initialCategory) {
+                    var $initialTab = $('.category-tab').filter(function () { return $(this).data('cat') === initialCategory; });
+                    if ($initialTab.length) {
+                        $('.category-tab').removeClass('active');
+                        $initialTab.addClass('active');
+                    }
+                }
+
+                filterBooks();
+            });
+
+            function getNormalizedText(value) {
+                return (value || '').toString().trim().toLowerCase();
+            }
+
+            function getSuggestionScore(book, keyword) {
+                var name = getNormalizedText(book.name);
+                var author = getNormalizedText(book.author);
+                var category = getNormalizedText(book.category);
+                var description = getNormalizedText(book.description);
+                if (!keyword) return 0;
+                if (name === keyword) return 100;
+                if (name.indexOf(keyword) === 0) return 90;
+                if (name.indexOf(keyword) > -1) return 80;
+                if (author.indexOf(keyword) === 0) return 70;
+                if (author.indexOf(keyword) > -1) return 60;
+                if (category.indexOf(keyword) > -1) return 45;
+                var chars = keyword.split('');
+                var nameHit = 0;
+                $.each(chars, function (_, ch) {
+                    if (name.indexOf(ch) > -1) nameHit++;
+                });
+                if (nameHit === chars.length && chars.length > 1) return 35;
+                if (description.indexOf(keyword) > -1) return 25;
+                return 0;
+            }
+
+            function getSearchSuggestions(keyword) {
+                var kw = getNormalizedText(keyword);
+                var cat = $('.category-tab.active').data('cat');
+                if (!kw) return [];
+                return $.map(allBooks, function (book) {
+                    if (cat && cat !== '全部' && book.category !== cat) return null;
+                    var score = getSuggestionScore(book, kw);
+                    return score > 0 ? { book: book, score: score } : null;
+                }).sort(function (a, b) {
+                    return b.score - a.score || a.book.id - b.book.id;
+                }).slice(0, 8);
+            }
+
+            function hideSuggestions() {
+                activeSuggestionIndex = -1;
+                $suggestions.removeClass('show').empty();
+                $searchInput.attr('aria-expanded', 'false');
+            }
+
+            function setActiveSuggestion(index) {
+                var $items = $suggestions.find('.search-suggestion-item');
+                activeSuggestionIndex = index;
+                $items.removeClass('active');
+                if (index >= 0 && index < $items.length) {
+                    $items.eq(index).addClass('active');
+                }
+            }
+
+            function renderSuggestions() {
+                var matches = getSearchSuggestions($searchInput.val());
+                $suggestions.empty();
+                if (matches.length === 0) {
+                    hideSuggestions();
+                    return;
+                }
+                $.each(matches, function (i, item) {
+                    var book = item.book;
+                    $suggestions.append(
+                        '<button type="button" class="search-suggestion-item" role="option" data-name="' + $('<div>').text(book.name).html() + '">'
+                        + '<span class="search-suggestion-main">'
+                        + '<span class="search-suggestion-title">' + $('<div>').text(book.name).html() + '</span>'
+                        + '<span class="search-suggestion-meta">' + $('<div>').text(book.author).html() + ' · ¥' + Number(book.price).toFixed(2) + '</span>'
+                        + '</span>'
+                        + '<span class="search-suggestion-category">' + $('<div>').text(book.category).html() + '</span>'
+                        + '</button>'
+                    );
+                });
+                activeSuggestionIndex = -1;
+                $suggestions.addClass('show');
+                $searchInput.attr('aria-expanded', 'true');
+            }
+
+            function pickSuggestion($item) {
+                if (!$item || $item.length === 0) return;
+                $searchInput.val($item.data('name'));
+                hideSuggestions();
+                searchBooks();
+            }
+
+            function renderBooks(books, page) {
+                // 排序
+                books = sortBooks(books, currentSort);
+                var $grid = $('#bookGrid').empty();
+                $grid.removeClass('book-list-view').removeClass('book-grid');
+                // 移除已有的分页
+                $grid.siblings('.pagination').remove();
+                if (books.length === 0) {
+                    $grid.html('<div class="book-list-no-result">暂无图书</div>');
+                    return;
+                }
+                var totalPages = Math.ceil(books.length / pageSize) || 1;
+                var start = (page - 1) * pageSize;
+                var end = Math.min(start + pageSize, books.length);
+                var pageBooks = books.slice(start, end);
+
+                if (currentView === 'list') {
+                    $grid.addClass('book-list-view');
+                    $.each(pageBooks, function (i, book) {
+                        $grid.append(renderBookCardList(book));
+                    });
+                } else {
+                    $grid.addClass('book-grid');
+                    $.each(pageBooks, function (i, book) {
+                        $grid.append(renderBookCard(book));
+                    });
+                }
+
+                pageClickHandler = function (p) {
+                    currentPage = p;
+                    var keyword = $('#searchInput').val();
+                    var cat = $('.category-tab.active').data('cat');
+                    var results = BookStore.search(keyword, cat);
+                    renderBooks(results, currentPage);
+                };
+                $grid.after(renderPagination(page, totalPages));
+            }
+
+            function searchBooks() {
+                var keyword = $('#searchInput').val();
+                var cat = $('.category-tab.active').data('cat');
+                var results = BookStore.search(keyword, cat);
+                currentPage = 1;
+                $('#bookGrid').empty();
+                if (results.length === 0) {
+                    $('#bookGrid').html('<div class="state-message"><span class="state-icon">🔍</span>未找到匹配的图书</div>');
+                    return;
+                }
+                renderBooks(results, 1);
+            }
+
+            function filterBooks() {
+                var keyword = $('#searchInput').val();
+                var cat = $('.category-tab.active').data('cat');
+                var results = BookStore.search(keyword, cat);
+                $('#bookGrid').empty();
+                if (results.length === 0) {
+                    $('#bookGrid').html('<div class="state-message"><span class="state-icon">🔍</span>未找到匹配的图书</div>');
+                    return;
+                }
+                renderBooks(results, currentPage);
+            }
+
+            /* ========== 视图切换 & 排序 ========== */
+            $('#viewToggleBtn').click(function () {
+                currentView = currentView === 'grid' ? 'list' : 'grid';
+                $(this).text(currentView === 'grid' ? '☰' : '▦');
+                $(this).toggleClass('active', currentView === 'list');
+                filterBooks();
+            });
+
+            $('#sortTriggerBtn').click(function (e) {
+                e.stopPropagation();
+                $('#sortDropdown').toggleClass('show');
+            });
+
+            $('.sort-dropdown .sort-option').click(function (e) {
+                e.stopPropagation();
+                var sort = $(this).data('sort');
+                currentSort = sort;
+                $('.sort-dropdown .sort-option').removeClass('active');
+                $(this).addClass('active');
+                $('.sort-dropdown .sort-option .sort-icon').remove();
+                if (sort === 'default') $(this).append('<span class="sort-icon"> ✓</span>');
+                $('#sortDropdown').removeClass('show');
+                filterBooks();
+            });
+
+            $(document).on('click', function () {
+                $('#sortDropdown').removeClass('show');
+            });
+
+            /* ========== 夜间/日间模式切换 ========== */
+            (function () {
+                var savedTheme = localStorage.getItem('currentTheme');
+                if (savedTheme === 'light') {
+                    $('body').addClass('light-theme');
+                }
+
+                $('#themeToggleBtn').click(function () {
+                    $('body').toggleClass('light-theme');
+                    var isLight = $('body').hasClass('light-theme');
+                    localStorage.setItem('currentTheme', isLight ? 'light' : 'dark');
+                });
+            })();
+
+            $('#searchBtn').on('click', function () {
+                hideSuggestions();
+                searchBooks();
+            });
+
+            $searchInput.on('input', renderSuggestions);
+
+            $searchInput.on('keydown', function (e) {
+                var $items = $suggestions.find('.search-suggestion-item');
+                if (e.key === 'ArrowDown' && $items.length > 0) {
+                    e.preventDefault();
+                    setActiveSuggestion((activeSuggestionIndex + 1) % $items.length);
+                    return;
+                }
+                if (e.key === 'ArrowUp' && $items.length > 0) {
+                    e.preventDefault();
+                    setActiveSuggestion(activeSuggestionIndex <= 0 ? $items.length - 1 : activeSuggestionIndex - 1);
+                    return;
+                }
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (activeSuggestionIndex >= 0) {
+                        pickSuggestion($items.eq(activeSuggestionIndex));
+                    } else {
+                        hideSuggestions();
+                        searchBooks();
+                    }
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    hideSuggestions();
+                }
+            });
+
+            $suggestions.on('mousedown', '.search-suggestion-item', function (e) {
+                e.preventDefault();
+                pickSuggestion($(this));
+            });
+
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest('#bookSearchBox').length) {
+                    hideSuggestions();
+                }
+            });
+        });
+    </script>
+
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

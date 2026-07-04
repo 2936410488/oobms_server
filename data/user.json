@@ -1,0 +1,26 @@
+[
+    {
+        "id": 1,
+        "username": "admin",
+        "password": "123456",
+        "phone": "13800138000",
+        "role": "管理员",
+        "avatar": "A"
+    },
+    {
+        "id": 2,
+        "username": "zhangsan",
+        "password": "123456",
+        "phone": "13912345678",
+        "role": "编辑",
+        "avatar": "张"
+    },
+    {
+        "id": 3,
+        "username": "lisi",
+        "password": "654321",
+        "phone": "13787654321",
+        "role": "普通用户",
+        "avatar": "李"
+    }
+]

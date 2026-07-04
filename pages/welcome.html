@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>首页欢迎</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: transparent; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 80vh; }
+        .welcome-card h2 { background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-hover)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 16px; font-size: 26px; }
+        .welcome-card p { margin-bottom: 10px; font-weight: 500; }
+        .welcome-card .system-version { color: var(--clr-text-muted); font-size: 13px; letter-spacing: 1px; }
+        .welcome-card .welcome-time { border-top: 1px solid var(--clr-border); padding-top: 16px; margin-top: 20px; font-size: 13px; color: var(--clr-text-muted); }
+        .welcome-card .welcome-time span { color: var(--clr-primary); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="welcome-card">
+        <h2 id="welcomeGreeting">👋 欢迎回来！</h2>
+        <p class="system-version">在线书城后台管理系统 v1.0</p>
+        <p class="welcome-time">⏱ 当前系统时间：<span id="currentTime"></span></p>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            var userStr = sessionStorage.getItem('currentUser');
+            if (userStr) {
+                var user = JSON.parse(userStr);
+                var greeting = "👋 欢迎回来，" + (user.username || '管理员') + "！";
+                $('#welcomeGreeting').text(greeting);
+            }
+
+            function updateTime() {
+                $('#currentTime').text(new Date().toLocaleString('zh-CN', { hour12: false }));
+            }
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

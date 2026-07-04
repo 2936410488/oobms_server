@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书详情 - 在线书城</title>
+    <link rel="stylesheet" type="text/css" href="../css/shop.css" />
+</head>
+<body>
+
+    <!-- ====== 顶部导航 ====== -->
+    <header class="shop-header">
+        <div class="logo" onclick="location.href='index.html'">
+            📚 在线<span>书城</span>
+        </div>
+        <nav class="shop-nav">
+            <a href="home.html">🏠 <span class="nav-label">首页</span></a>
+            <a href="book-list.html" class="active">📚 <span class="nav-label">全部图书</span></a>
+            <a href="search.html">🔎 <span class="nav-label">找书</span></a>
+            <a href="help.html">？<span class="nav-label">帮助</span></a>
+            <a href="cart.html" class="cart-link">
+                🛒 <span class="nav-label">购物车</span>
+                <span class="cart-badge" style="display:none;">0</span>
+            </a>
+            <a href="profile.html">👤 <span class="nav-label">我的</span></a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题">🌓</button>
+        </nav>
+    </header>
+
+    <!-- ====== 主内容 ====== -->
+    <main class="shop-main">
+
+        <div class="back-link-wrapper">
+            <a href="book-list.html" class="back-link">&larr; 返回图书列表</a>
+        </div>
+
+        <div class="book-detail" id="bookDetail">
+            <div class="empty-state"><span class="empty-icon">📖</span>加载中...</div>
+        </div>
+
+    </main>
+
+    <!-- ====== 页脚 ====== -->
+    <footer class="shop-footer">
+        &copy; 2025 在线书城 &nbsp;|&nbsp; All Rights Reserved
+    </footer>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/shop.js"></script>
+    <script>
+        $(document).ready(function () {
+            /* ========== 夜间/日间模式切换 ========== */
+            (function () {
+                var savedTheme = localStorage.getItem('currentTheme');
+                if (savedTheme === 'light') {
+                    $('body').addClass('light-theme');
+                }
+
+                $('#themeToggleBtn').click(function () {
+                    $('body').toggleClass('light-theme');
+                    var isLight = $('body').hasClass('light-theme');
+                    localStorage.setItem('currentTheme', isLight ? 'light' : 'dark');
+                });
+            })();
+
+            CartManager.updateBadge();
+
+            // 获取URL参数中的图书ID
+            var params = new URLSearchParams(window.location.search);
+            var bookId = parseInt(params.get('id'));
+
+            if (!bookId) {
+                $('#bookDetail').html('<div class="empty-state"><span class="empty-icon">📖</span>缺少图书ID</div>');
+                return;
+            }
+
+            BookStore.load(function (books) {
+                var book = BookStore.getById(bookId);
+                if (!book) {
+                    $('#bookDetail').html('<div class="empty-state"><span class="empty-icon">📖</span>未找到该图书</div>');
+                    return;
+                }
+
+                var coverHtml = '<div class="detail-cover-fallback">' + BookStore.getCoverEmoji(book.category) + '</div>';
+                if (book.cover) {
+                    coverHtml = '<img class="detail-cover-img" src="' + book.cover + '" alt="' + book.name + '" onerror="var p=this.parentNode,q=p.querySelector(\'.detail-cover-fallback\');this.style.display=\'none\';if(q)q.style.display=\'flex\';" />'
+                        + '<div class="detail-cover-fallback" style="display:flex;">' + BookStore.getCoverEmoji(book.category) + '</div>';
+                }
+
+                var html = '<div class="detail-cover-wrapper">' + coverHtml + '</div>'
+                    + '<div class="detail-info">'
+                    + '<h1 class="detail-name">' + book.name + '</h1>'
+                    + '<div class="detail-author">' + book.author + ' &nbsp;|&nbsp; ' + book.category + '</div>'
+                    + '<div class="detail-price-area">'
+                    + '<div class="detail-price">' + book.price.toFixed(2) + '</div>'
+                    + '<div class="detail-stock">库存：' + book.stock + ' 件</div>'
+                    + '</div>'
+                    + '<div class="detail-desc">' + (book.description || '暂无简介') + '</div>'
+                    + '<div class="detail-actions">'
+                    + '<button class="btn-primary" onclick="addToCart(' + book.id + ')">加入购物车</button>'
+                    + '<button class="btn-secondary" onclick="buyNow(' + book.id + ')">立即购买</button>'
+                    + '</div>'
+                    + '</div>';
+
+                $('#bookDetail').html(html);
+            });
+        });
+
+        function addToCart(bookId) {
+            if (!requireLogin()) return;
+            var book = BookStore.getById(bookId);
+            if (!book) return;
+            CartManager.add(book);
+            showNotification('已加入购物车', 'success');
+        }
+
+        function buyNow(bookId) {
+            if (!requireLogin()) return;
+            var book = BookStore.getById(bookId);
+            if (!book) return;
+            CartManager.add(book);
+            window.location.href = 'cart.html';
+        }
+    </script>
+
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

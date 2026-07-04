@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单分析</title>
+    <link rel="stylesheet" href="../bootstrap-5.3.8-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+        .bs-admin-page .card { padding: 22px; }
+        .analysis-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+        .analysis-subtitle { color: var(--clr-text-muted); font-size: 13px; margin-bottom: 0; }
+        .metric-card { min-height: 112px; position: relative; overflow: hidden; }
+        .metric-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--clr-primary), #0891b2); opacity: .75; }
+        .metric-label { color: var(--clr-text-muted); font-size: 13px; margin-bottom: 8px; }
+        .metric-value { font-size: 26px; font-weight: 800; color: var(--clr-text); line-height: 1; }
+        .metric-note { color: var(--clr-text-muted); font-size: 12px; margin-top: 10px; }
+        .panel-title { font-size: 15px; font-weight: 800; margin: 0 0 16px; display: flex; align-items: center; gap: 7px; }
+        .status-pill { border: 1px solid var(--clr-border); color: var(--clr-text); background: rgba(255,255,255,0.05); }
+        .status-pill.status-paid { color: #0f766e; background: rgba(20,184,166,.12); border-color: rgba(20,184,166,.24); }
+        .status-pill.status-shipped { color: #2563eb; background: rgba(37,99,235,.10); border-color: rgba(37,99,235,.22); }
+        .status-pill.status-done { color: #16a34a; background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.22); }
+        .status-pill.status-cancel { color: #dc2626; background: rgba(220,38,38,.10); border-color: rgba(220,38,38,.22); }
+        .btn-filter { border: 1px solid var(--clr-border); background: rgba(255,255,255,0.04); color: var(--clr-text); font-size: 13px; }
+        .btn-filter.active, .btn-filter:hover { background: var(--clr-primary); border-color: var(--clr-primary); color: #fff; }
+        .table-responsive { border-radius: var(--radius-md); }
+        .rank-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--clr-border); }
+        .rank-line:last-child { border-bottom: 0; }
+        .rank-name { font-weight: 700; color: var(--clr-text); }
+        .rank-meta { color: var(--clr-text-muted); font-size: 12px; margin-top: 3px; }
+        .rank-qty { color: var(--clr-primary); font-weight: 800; white-space: nowrap; }
+        @media (max-width: 768px) { body { padding: 14px; } }
+    </style>
+</head>
+<body>
+    <div class="container-fluid bs-admin-page">
+        <div class="card mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <h1 class="analysis-title">📦 订单分析</h1>
+                    <p class="analysis-subtitle">把购物车流转后的订单拆成状态、金额和热销书单，方便后台快速判断运营节奏。</p>
+                </div>
+                <div class="btn-group" role="group" aria-label="订单状态筛选" id="statusFilters">
+                    <button type="button" class="btn btn-filter active" data-status="全部">全部</button>
+                    <button type="button" class="btn btn-filter" data-status="已支付">待发货</button>
+                    <button type="button" class="btn btn-filter" data-status="已发货">已发货</button>
+                    <button type="button" class="btn btn-filter" data-status="已完成">已完成</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4" id="metricRow"></div>
+
+        <div class="row g-3">
+            <div class="col-xl-8">
+                <div class="card h-100">
+                    <h2 class="panel-title">🧾 最近订单</h2>
+                    <div id="ordersEmpty" class="state-empty" style="display:none;"><span class="empty-icon">📄</span><p>暂无订单数据。前台完成结算后，这里会自动出现订单分析。</p></div>
+                    <div class="table-responsive" id="ordersTableWrap">
+                        <table class="table data-table align-middle mb-0">
+                            <thead><tr><th>订单号</th><th>时间</th><th>状态</th><th>收货人</th><th>金额</th><th>图书</th></tr></thead>
+                            <tbody id="ordersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4">
+                <div class="card mb-3">
+                    <h2 class="panel-title">🧭 状态分布</h2>
+                    <div id="statusSummary"></div>
+                </div>
+                <div class="card">
+                    <h2 class="panel-title">🏆 热销图书</h2>
+                    <div id="topBooks"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var currentStatus = '全部';
+        $(document).ready(function () {
+            $('#statusFilters .btn-filter').on('click', function () {
+                $('#statusFilters .btn-filter').removeClass('active');
+                $(this).addClass('active');
+                currentStatus = $(this).data('status');
+                renderPage();
+            });
+            renderPage();
+        });
+
+        function escapeHtml(value) { return $('<div>').text(value == null ? '' : value).html(); }
+        function getOrders() { try { return JSON.parse(localStorage.getItem('shopOrders') || '[]') || []; } catch (e) { return []; } }
+        function getTotal(order) { return Number(order.total != null ? order.total : (order.totalAmount != null ? order.totalAmount : (order.amount || 0))); }
+        function getStatus(order) { return order.status || order.orderStatus || '已完成'; }
+        function statusClass(status) {
+            if (status === '已支付') return 'status-paid';
+            if (status === '已发货') return 'status-shipped';
+            if (status === '已完成') return 'status-done';
+            if (status === '已取消') return 'status-cancel';
+            return '';
+        }
+        function statusLabel(status) { return status === '已支付' ? '待发货' : status; }
+        function renderPage() {
+            var allOrders = getOrders();
+            var filtered = currentStatus === '全部' ? allOrders : allOrders.filter(function (order) { return getStatus(order) === currentStatus; });
+            renderMetrics(allOrders);
+            renderOrders(filtered);
+            renderStatusSummary(allOrders);
+            renderTopBooks(allOrders);
+        }
+        function renderMetrics(orders) {
+            var revenue = 0, paid = 0, shipped = 0, done = 0;
+            orders.forEach(function (order) {
+                revenue += getTotal(order);
+                var status = getStatus(order);
+                if (status === '已支付') paid++;
+                if (status === '已发货') shipped++;
+                if (status === '已完成') done++;
+            });
+            var metrics = [
+                ['订单总数', orders.length, '所有状态订单', '📋'],
+                ['销售额', '¥' + revenue.toFixed(2), '按订单合计金额', '💰'],
+                ['待发货', paid, '已支付待处理', '🚚'],
+                ['已完成', done + shipped, '已发货 / 已完成', '✅']
+            ];
+            $('#metricRow').html(metrics.map(function (m) {
+                return '<div class="col-12 col-sm-6 col-xl-3"><div class="card metric-card">'
+                    + '<div class="metric-label">' + m[3] + ' ' + m[0] + '</div><div class="metric-value">' + m[1] + '</div><div class="metric-note">' + m[2] + '</div></div></div>';
+            }).join(''));
+        }
+        function renderOrders(orders) {
+            $('#ordersEmpty').toggle(orders.length === 0);
+            $('#ordersTableWrap').toggle(orders.length > 0);
+            var rows = orders.slice().sort(function (a, b) { return String(b.time || '').localeCompare(String(a.time || '')); }).slice(0, 20).map(function (order) {
+                var items = order.items || [];
+                var itemText = items.map(function (item) { return escapeHtml(item.name) + ' × ' + (item.qty || 1); }).join('<br>');
+                var status = getStatus(order);
+                return '<tr>'
+                    + '<td><strong>' + escapeHtml(order.id || '-') + '</strong></td>'
+                    + '<td>' + escapeHtml(order.time || '-') + '</td>'
+                    + '<td><span class="badge rounded-pill status-pill ' + statusClass(status) + '">' + escapeHtml(statusLabel(status)) + '</span></td>'
+                    + '<td>' + escapeHtml(order.receiver || '-') + '<div style="font-size:12px;color:var(--clr-text-muted);">' + escapeHtml(order.phone || '') + '</div></td>'
+                    + '<td><strong style="color:var(--clr-danger);">¥' + getTotal(order).toFixed(2) + '</strong></td>'
+                    + '<td>' + (itemText || '-') + '</td>'
+                    + '</tr>';
+            }).join('');
+            $('#ordersBody').html(rows);
+        }
+        function renderStatusSummary(orders) {
+            var map = {};
+            orders.forEach(function (order) { var s = getStatus(order); map[s] = (map[s] || 0) + 1; });
+            var names = Object.keys(map);
+            if (!names.length) { $('#statusSummary').html('<div class="state-empty"><p>暂无状态数据</p></div>'); return; }
+            var total = orders.length;
+            $('#statusSummary').html(names.map(function (name) {
+                var pct = total ? Math.round(map[name] / total * 100) : 0;
+                return '<div class="mb-3"><div class="d-flex justify-content-between mb-2"><span><span class="badge rounded-pill status-pill ' + statusClass(name) + '">' + statusLabel(name) + '</span></span><strong>' + map[name] + ' 单</strong></div>'
+                    + '<div class="progress" style="height:8px;background:rgba(148,163,184,.18);"><div class="progress-bar" style="width:' + pct + '%;background:var(--clr-primary);"></div></div></div>';
+            }).join(''));
+        }
+        function renderTopBooks(orders) {
+            var map = {};
+            orders.forEach(function (order) {
+                (order.items || []).forEach(function (item) {
+                    if (!item.name) return;
+                    if (!map[item.name]) map[item.name] = { qty: 0, amount: 0 };
+                    map[item.name].qty += Number(item.qty || 1);
+                    map[item.name].amount += Number(item.price || 0) * Number(item.qty || 1);
+                });
+            });
+            var rows = Object.keys(map).map(function (name) { return { name: name, qty: map[name].qty, amount: map[name].amount }; })
+                .sort(function (a, b) { return b.qty - a.qty; }).slice(0, 6);
+            if (!rows.length) { $('#topBooks').html('<div class="state-empty"><p>暂无热销数据</p></div>'); return; }
+            $('#topBooks').html(rows.map(function (item, idx) {
+                return '<div class="rank-line"><div><div class="rank-name">' + (idx + 1) + '. ' + escapeHtml(item.name) + '</div><div class="rank-meta">销售额 ¥' + item.amount.toFixed(2) + '</div></div><div class="rank-qty">' + item.qty + ' 本</div></div>';
+            }).join(''));
+        }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

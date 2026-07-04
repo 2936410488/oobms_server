@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>广告管理</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+    </style>
+</head>
+<body>
+    <div class="card" style="padding:24px;">
+        <div class="section-header" style="border-bottom:1px solid var(--clr-border);padding-bottom:14px;margin-bottom:16px;">
+            <h3 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:0;">📢 前台轮播广告管理</h3>
+            <button class="btn-primary" onclick="openForm()">➕ 添加广告</button>
+        </div>
+        <p class="page-desc">管理前台商城首页轮播图内容，最多支持 8 个广告位</p>
+        <div id="adList"></div>
+    </div>
+
+    <div class="modal-overlay" id="formOverlay" style="display:none;">
+        <div class="modal-box">
+            <h3 id="adFormTitle" style="font-size:16px;font-weight:700;margin-bottom:20px;">添加广告</h3>
+            <input type="hidden" id="adEditIndex" value="" />
+            <div class="form-group">
+                <label>标题 <span class="required-star">*</span></label>
+                <input type="text" id="adTitle" placeholder="如：新书上架" />
+            </div>
+            <div class="form-group">
+                <label>副标题</label>
+                <input type="text" id="adSubtitle" placeholder="如：精选好书限时特惠" />
+            </div>
+            <div class="form-group">
+                <label>背景颜色</label>
+                <input type="text" id="adBg" value="linear-gradient(135deg, #667eea, #764ba2)" />
+                <div class="color-presets">
+                    <div class="color-preset" style="background:linear-gradient(135deg,#667eea,#764ba2)" onclick="pickBg(this)"></div>
+                    <div class="color-preset" style="background:linear-gradient(135deg,#e74c3c,#f39c12)" onclick="pickBg(this)"></div>
+                    <div class="color-preset" style="background:linear-gradient(135deg,#2ecc71,#1abc9c)" onclick="pickBg(this)"></div>
+                    <div class="color-preset" style="background:linear-gradient(135deg,#3498db,#9b59b6)" onclick="pickBg(this)"></div>
+                    <div class="color-preset" style="background:linear-gradient(135deg,#1a1a2e,#16213e)" onclick="pickBg(this)"></div>
+                    <div class="color-preset" style="background:linear-gradient(135deg,#e84393,#6c5ce7)" onclick="pickBg(this)"></div>
+                    <div class="color-preset" style="background:linear-gradient(135deg,#fd79a8,#e17055)" onclick="pickBg(this)"></div>
+                    <div class="color-preset" style="background:linear-gradient(135deg,#00b894,#00cec9)" onclick="pickBg(this)"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>图标 Emoji</label>
+                <input type="text" id="adEmoji" value="📚" placeholder="如：📚 📖 🎉 💻" />
+            </div>
+            <div class="form-actions">
+                <button class="btn-cancel" onclick="closeForm()">取消</button>
+                <button class="btn-save" onclick="saveAd()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        var defaultSlides = [
+            { title: '欢迎来到在线书城', subtitle: '海量好书，尽在其中 — 开启你的阅读之旅', bg: 'linear-gradient(135deg, #667eea, #764ba2)', emoji: '📚' },
+            { title: '新书上架', subtitle: '持续更新热门好书，第一时间抢先阅读', bg: 'linear-gradient(135deg, #e74c3c, #f39c12)', emoji: '📖' },
+            { title: '限时特惠', subtitle: '精选图书低至 7 折，机会不容错过', bg: 'linear-gradient(135deg, #2ecc71, #1abc9c)', emoji: '🎉' },
+            { title: '编程专区', subtitle: '前端、后端、算法，助你成为技术大牛', bg: 'linear-gradient(135deg, #3498db, #9b59b6)', emoji: '💻' }
+        ];
+
+        $(document).ready(function () { renderAds(); });
+
+        function getAds() {
+            try {
+                var data = localStorage.getItem('shopBanners');
+                if (data) { var parsed = JSON.parse(data); if (parsed && parsed.length > 0) return parsed; }
+            } catch(e) {}
+            saveAds(defaultSlides);
+            return defaultSlides;
+        }
+
+        function saveAds(slides) { localStorage.setItem('shopBanners', JSON.stringify(slides)); }
+
+        function renderAds() {
+            var ads = getAds();
+            if (ads.length === 0) {
+                $('#adList').html('<div class="state-empty"><span class="empty-icon">📢</span><p>暂无广告</p></div>');
+                return;
+            }
+            var html = '';
+            $.each(ads, function (i, ad) {
+                html += '<div class="ad-card">'
+                    + '<div class="ad-preview" style="background:' + ad.bg + ';">' + (ad.emoji || '📚') + '</div>'
+                    + '<div class="ad-info">'
+                    + '<h4>' + (ad.title || '未命名') + '</h4>'
+                    + '<p>' + (ad.subtitle || '') + '</p>'
+                    + '</div>'
+                    + '<div class="ad-actions">'
+                    + '<button class="btn-sm btn-edit" onclick="openForm(' + i + ')">编辑</button>'
+                    + '<button class="btn-sm btn-del" onclick="deleteAd(' + i + ')">删除</button>'
+                    + '</div>'
+                    + '</div>';
+            });
+            $('#adList').html(html);
+        }
+
+        function openForm(index) {
+            $('#adEditIndex').val(index != null ? index : '');
+            $('#adFormTitle').text(index != null ? '编辑广告' : '添加广告');
+            if (index != null) {
+                var ads = getAds();
+                var ad = ads[index];
+                $('#adTitle').val(ad.title || '');
+                $('#adSubtitle').val(ad.subtitle || '');
+                $('#adBg').val(ad.bg || '');
+                $('#adEmoji').val(ad.emoji || '📚');
+            } else {
+                $('#adTitle').val(''); $('#adSubtitle').val('');
+                $('#adBg').val('linear-gradient(135deg, #667eea, #764ba2)'); $('#adEmoji').val('📚');
+            }
+            $('#formOverlay').fadeIn(200);
+        }
+
+        function closeForm() { $('#formOverlay').fadeOut(200); }
+
+        function saveAd() {
+            var title = $.trim($('#adTitle').val());
+            if (!title) { alert('请输入标题'); return; }
+            var index = $('#adEditIndex').val();
+            var ad = { title: title, subtitle: $.trim($('#adSubtitle').val()), bg: $('#adBg').val() || 'linear-gradient(135deg, #667eea, #764ba2)', emoji: $('#adEmoji').val() || '📚' };
+            var ads = getAds();
+            if (index !== '') { ads[parseInt(index)] = ad; }
+            else { if (ads.length >= 8) { alert('广告位最多 8 个'); return; } ads.push(ad); }
+            saveAds(ads);
+            closeForm();
+            renderAds();
+        }
+
+        function deleteAd(index) {
+            if (!confirm('确定要删除该广告吗？')) return;
+            var ads = getAds();
+            ads.splice(index, 1);
+            saveAds(ads);
+            renderAds();
+        }
+
+        function pickBg(el) {
+            $('.color-preset').removeClass('selected');
+            $(el).addClass('selected');
+            $('#adBg').val($(el).css('background-image') || $(el).css('background'));
+        }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

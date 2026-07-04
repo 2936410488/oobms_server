@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线书城</title>
+    <link rel="stylesheet" type="text/css" href="../css/shop.css" />
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #070a14;
+        }
+        #shopContentFrame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            z-index: 1;
+            background: transparent;
+        }
+
+        .shop-message-button {
+            position: fixed;
+            top: 76px;
+            right: 24px;
+            z-index: 1401;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .shop-message-button:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .shop-message-button .emoji {
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.9;
+        }
+
+        .shop-message-button .emoji1f514::before {
+            content: "\1F514";
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .shop-message-badge {
+            position: absolute;
+            top: 3px;
+            right: 1px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #f87171;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 17px;
+            box-shadow: 0 4px 12px rgba(248, 113, 113, 0.35);
+        }
+
+        .shop-message-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 1400;
+            display: none;
+            background: rgba(0, 0, 0, 0.18);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+
+        .shop-message-panel {
+            position: absolute;
+            top: 124px;
+            right: 24px;
+            width: min(440px, calc(100vw - 32px));
+            max-height: calc(100vh - 88px);
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            color: var(--text);
+        }
+
+        .shop-message-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 22px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .shop-message-head h2 {
+            margin: 0 0 3px;
+            font-size: 18px;
+            line-height: 1.3;
+        }
+
+        .shop-message-head p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .shop-message-close {
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .shop-message-close:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .shop-message-head-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .shop-message-read-btn {
+            height: 30px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .shop-message-read-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent-strong);
+            background: var(--accent-glow);
+        }
+
+        .shop-message-read-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .shop-message-content {
+            max-height: calc(100vh - 174px);
+            overflow-y: auto;
+            padding: 18px 22px 22px;
+        }
+
+        .shop-message-section + .shop-message-section {
+            margin-top: 22px;
+        }
+
+        .shop-message-section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .shop-message-count {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .shop-message-item {
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .shop-message-item + .shop-message-item {
+            margin-top: 10px;
+        }
+
+        .shop-message-item h3 {
+            margin: 0 0 6px;
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.35;
+        }
+
+        .shop-message-item p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+        .shop-message-time {
+            display: block;
+            margin-top: 8px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .shop-message-item.important {
+            border-color: rgba(248, 113, 113, 0.28);
+            background: rgba(248, 113, 113, 0.08);
+        }
+
+        .shop-message-item.empty {
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        body.light-theme .shop-message-panel {
+            background: rgba(255, 255, 255, 0.96);
+        }
+
+        body.light-theme .shop-message-button {
+            color: #181c26;
+        }
+
+        @media (max-width: 768px) {
+            .shop-message-button {
+                top: 64px;
+                right: 16px;
+            }
+
+            .shop-message-panel {
+                top: 112px;
+                right: 12px;
+                width: calc(100vw - 24px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== 全屏内容 IFRAME ====== -->
+    <iframe id="shopContentFrame" name="shopContentFrame" src="home.html"></iframe>
+
+    <button type="button" class="shop-message-button" id="shopMessageButton" title="消息中心" aria-label="消息中心">
+        <span class="emoji emoji1f514" aria-hidden="true"></span>
+        <span class="shop-message-badge" id="shopMessageBadge" style="display:none;">0</span>
+    </button>
+
+    <div class="shop-message-layer" id="shopMessageLayer" aria-hidden="true">
+        <section class="shop-message-panel" role="dialog" aria-modal="true" aria-labelledby="shopMessageTitle">
+            <div class="shop-message-head">
+                <div>
+                    <h2 id="shopMessageTitle">消息中心</h2>
+                    <p>站内消息与系统公告</p>
+                </div>
+                <div class="shop-message-head-actions">
+                    <button type="button" class="shop-message-read-btn" id="shopMessageReadAll">全部已读</button>
+                    <button type="button" class="shop-message-close" id="shopMessageClose" aria-label="关闭">&times;</button>
+                </div>
+            </div>
+            <div class="shop-message-content">
+                <div class="shop-message-section">
+                    <div class="shop-message-section-title">
+                        <span>站内消息</span>
+                        <span class="shop-message-count" id="siteMessageCount">0 条</span>
+                    </div>
+                    <div id="siteMessageList"></div>
+                </div>
+                <div class="shop-message-section">
+                    <div class="shop-message-section-title">
+                        <span>系统公告</span>
+                        <span class="shop-message-count" id="systemAnnouncementCount">0 条</span>
+                    </div>
+                    <div id="systemAnnouncementList"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ====== 音乐播放器 ====== -->
+    <div class="music-player-widget loaded" id="musicPlayerWidget">
+        <button class="music-player-toggle" id="musicPlayerToggle">◀</button>
+        <audio id="bgAudio" preload="auto"></audio>
+
+        <div class="music-info-card">
+            <div class="music-cover-box">
+                <img id="musicCover" alt="Cover" style="display:none;" />
+            </div>
+            <div class="music-meta-box">
+                <div class="music-title-wrap" id="musicTitleWrap">
+                    <div class="music-title" id="musicTitle">未添加音乐</div>
+                </div>
+                <div class="music-artist" id="musicArtist">请按 README 添加本地音乐</div>
+            </div>
+            <!-- 可视化脉冲效果 EQ -->
+            <div class="music-visualizer" id="musicVisualizer">
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+            </div>
+        </div>
+
+        <!-- 歌曲播放进度条 -->
+        <div class="music-progress-container" id="musicProgressContainer">
+            <span class="music-time-current" id="musicTimeCurrent">00:00</span>
+            <div class="music-progress-bar" id="musicProgressBar">
+                <div class="music-progress-fill" id="musicProgressFill"></div>
+            </div>
+            <span class="music-time-total" id="musicTimeTotal">00:00</span>
+        </div>
+
+        <div class="music-controls">
+            <button class="music-btn" id="musicPrevBtn" title="上一首">⏮</button>
+            <button class="music-btn play-pause" id="musicPlayBtn" title="播放/暂停">
+                <div class="play-icon"></div>
+                <div class="pause-icon"><span></span><span></span></div>
+            </button>
+            <button class="music-btn" id="musicNextBtn" title="下一首">⏭</button>
+        </div>
+
+        <div class="music-playlist" id="musicPlaylist">
+            <!-- 动态渲染播放列表 -->
+        </div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Restore theme choice on parent
+            var savedTheme = localStorage.getItem('currentTheme');
+            if (savedTheme === 'light') {
+                $('body').addClass('light-theme');
+            }
+
+            // Define cross-frame theme sync function
+            window.toggleParentTheme = function (isLight) {
+                $('body').toggleClass('light-theme', isLight);
+            };
+
+            // Sync parent theme into iframe when it loads
+            $('#shopContentFrame').on('load', function () {
+                var isLight = $('body').hasClass('light-theme');
+                var iframe = this;
+                try {
+                    var iframeDoc = $(iframe).contents();
+                    iframeDoc.find('body').toggleClass('light-theme', isLight);
+
+                    var iframeUrl = iframe.contentWindow.location.href;
+
+                    // Prevent nested iframe: if the iframe loaded index.html (the wrapper),
+                    // immediately redirect to home.html
+                    if (iframeUrl.indexOf('index.html') !== -1 && iframeUrl.indexOf('home.html') === -1) {
+                        iframe.src = 'home.html';
+                        return;
+                    }
+
+                    // Update logo link to prevent frame nesting
+                    var $logo = iframeDoc.find('.logo');
+                    if ($logo.length > 0) {
+                        $logo.attr('onclick', "location.href='home.html'");
+                    }
+
+                    // Replace "首页" nav link with "home.html" instead of "index.html"
+                    iframeDoc.find('.shop-nav a[href="index.html"]').attr('href', 'home.html');
+
+                    // Sync parent theme when user toggles inside iframe
+                    // Use .off() first to prevent duplicate listeners on repeated iframe loads
+                    iframeDoc.find('#themeToggleBtn').off('click').on('click', function () {
+                        setTimeout(function () {
+                            var isThemeLight = iframeDoc.find('body').hasClass('light-theme');
+                            $('body').toggleClass('light-theme', isThemeLight);
+                            localStorage.setItem('currentTheme', isThemeLight ? 'light' : 'dark');
+                        }, 50);
+                    });
+                } catch (e) {}
+            });
+
+            /* ========== 消息中心 ========== */
+            (function () {
+                var readStorageKey = 'shopMessageReadIds';
+                var currentMessageIds = [];
+                var fallbackAnnouncements = [
+                    {
+                        id: 'ANN001',
+                        title: '系统公告',
+                        content: '欢迎来到在线书城，后台发布的系统公告会展示在这里。',
+                        level: 'normal',
+                        status: 'published',
+                        createdAt: '2026-07-01 00:00:00'
+                    }
+                ];
+
+                function escapeHtml(value) {
+                    return $('<div>').text(value == null ? '' : value).html();
+                }
+
+                function getOrders() {
+                    try {
+                        var orders = JSON.parse(localStorage.getItem('shopOrders') || '[]');
+                        return Array.isArray(orders) ? orders : [];
+                    } catch (e) {
+                        return [];
+                    }
+                }
+
+                function getSiteMessages() {
+                    var messages = [];
+                    $.each(getOrders(), function (_, order) {
+                        if (!order || !order.id) return;
+                        if (order.status === '已支付') {
+                            messages.push({
+                                id: 'order-unshipped-' + order.id,
+                                title: '你购买的书籍未发货',
+                                content: '订单号 ' + order.id + ' 已支付，商家还未发货，请耐心等待。',
+                                createdAt: order.time || '',
+                                level: 'important'
+                            });
+                        } else if (order.status === '已退款') {
+                            messages.push({
+                                id: 'order-refunded-' + order.id,
+                                title: '订单号 ' + order.id + ' 已退款',
+                                content: '退款已处理完成，请留意原支付渠道到账情况。',
+                                createdAt: order.refundTime || order.time || '',
+                                level: 'normal'
+                            });
+                        } else if (order.status === '已发货') {
+                            messages.push({
+                                id: 'order-shipped-' + order.id,
+                                title: '你购买的书籍已发货',
+                                content: '订单号 ' + order.id + ' 已发货，请保持手机畅通。',
+                                createdAt: order.shipTime || order.time || '',
+                                level: 'normal'
+                            });
+                        }
+                    });
+                    return messages;
+                }
+
+                function loadAnnouncements(callback) {
+                    $.ajax({
+                        url: '/api/announcements',
+                        type: 'GET',
+                        dataType: 'json',
+                        cache: false,
+                        success: function (list) {
+                            callback(Array.isArray(list) ? list : []);
+                        },
+                        error: function () {
+                            callback(fallbackAnnouncements);
+                        }
+                    });
+                }
+
+                function getReadIds() {
+                    try {
+                        var ids = JSON.parse(localStorage.getItem(readStorageKey) || '[]');
+                        return Array.isArray(ids) ? ids : [];
+                    } catch (e) {
+                        return [];
+                    }
+                }
+
+                function saveReadIds(ids) {
+                    localStorage.setItem(readStorageKey, JSON.stringify(ids));
+                }
+
+                function getMessageId(item, prefix) {
+                    return String(item.id || (prefix + '-' + item.title + '-' + item.createdAt));
+                }
+
+                function countUnread(items) {
+                    var readIds = getReadIds();
+                    var count = 0;
+                    $.each(items, function (_, item) {
+                        if ($.inArray(item._messageId, readIds) === -1) count++;
+                    });
+                    return count;
+                }
+
+                function renderItems($target, items, emptyText) {
+                    if (!items.length) {
+                        $target.html('<div class="shop-message-item empty"><p>' + escapeHtml(emptyText) + '</p></div>');
+                        return;
+                    }
+                    var html = '';
+                    $.each(items, function (_, item) {
+                        var important = item.level === 'important' ? ' important' : '';
+                        html += '<article class="shop-message-item' + important + '">'
+                            + '<h3>' + escapeHtml(item.title || '未命名消息') + '</h3>'
+                            + '<p>' + escapeHtml(item.content || '') + '</p>'
+                            + (item.createdAt ? '<span class="shop-message-time">' + escapeHtml(item.createdAt) + '</span>' : '')
+                            + '</article>';
+                    });
+                    $target.html(html);
+                }
+
+                function refreshMessageCenter() {
+                    var siteMessages = getSiteMessages();
+                    loadAnnouncements(function (announcements) {
+                        announcements = $.grep(announcements || [], function (item) {
+                            return item && item.status !== 'draft';
+                        });
+                        $.each(siteMessages, function (_, item) {
+                            item._messageId = getMessageId(item, 'site');
+                        });
+                        $.each(announcements, function (_, item) {
+                            item._messageId = 'announcement-' + getMessageId(item, 'system') + '-' + (item.updatedAt || item.createdAt || '');
+                        });
+                        currentMessageIds = $.map(siteMessages.concat(announcements), function (item) {
+                            return item._messageId;
+                        });
+                        renderItems($('#siteMessageList'), siteMessages, '暂无站内消息，订单发货和退款通知会显示在这里。');
+                        renderItems($('#systemAnnouncementList'), announcements, '暂无系统公告。');
+                        $('#siteMessageCount').text(siteMessages.length + ' 条');
+                        $('#systemAnnouncementCount').text(announcements.length + ' 条');
+                        var unreadCount = countUnread(siteMessages.concat(announcements));
+                        updateBadge(unreadCount);
+                        $('#shopMessageReadAll').prop('disabled', unreadCount === 0 || currentMessageIds.length === 0);
+                    });
+                }
+
+                function updateBadge(count) {
+                    var $badge = $('#shopMessageBadge');
+                    if (count > 0) {
+                        $badge.text(count > 99 ? '99+' : count).show();
+                    } else {
+                        $badge.hide();
+                    }
+                }
+
+                function openPanel() {
+                    refreshMessageCenter();
+                    $('#shopMessageLayer').attr('aria-hidden', 'false').fadeIn(160);
+                }
+
+                function closePanel() {
+                    $('#shopMessageLayer').attr('aria-hidden', 'true').fadeOut(160);
+                }
+
+                $('#shopMessageButton').on('click', function (e) {
+                    e.stopPropagation();
+                    if ($('#shopMessageLayer').is(':visible')) closePanel();
+                    else openPanel();
+                });
+                $('#shopMessageReadAll').on('click', function () {
+                    var ids = getReadIds();
+                    $.each(currentMessageIds, function (_, id) {
+                        if ($.inArray(id, ids) === -1) ids.push(id);
+                    });
+                    saveReadIds(ids);
+                    refreshMessageCenter();
+                });
+                $('#shopMessageClose').on('click', closePanel);
+                $('#shopMessageLayer').on('click', function (e) {
+                    if (e.target === this) closePanel();
+                });
+                $(document).on('keydown', function (e) {
+                    if (e.key === 'Escape') closePanel();
+                });
+
+                refreshMessageCenter();
+                window.addEventListener('storage', refreshMessageCenter);
+            })();
+
+            /* ========== 音乐播放器 JS 逻辑 ========== */
+            (function () {
+                var defaultTracks = [];
+
+                var tracks = defaultTracks;
+                var currentIndex = 0;
+                var $player = $('#musicPlayerWidget');
+                var $audio = $('#bgAudio')[0];
+                var $playBtn = $('#musicPlayBtn');
+                var $prevBtn = $('#musicPrevBtn');
+                var $nextBtn = $('#musicNextBtn');
+                var $title = $('#musicTitle');
+                var $artist = $('#musicArtist');
+                var $cover = $('#musicCover');
+                var $playlist = $('#musicPlaylist');
+                var $toggle = $('#musicPlayerToggle');
+                var $timeCurrent = $('#musicTimeCurrent');
+                var $timeTotal = $('#musicTimeTotal');
+                var $progressBar = $('#musicProgressBar');
+                var $progressFill = $('#musicProgressFill');
+
+                $player.one('animationend webkitAnimationEnd', function () {
+                    $player.removeClass('loaded');
+                });
+
+                // Format seconds to MM:SS
+                function formatTime(seconds) {
+                    if (isNaN(seconds)) return '00:00';
+                    var m = Math.floor(seconds / 60);
+                    var s = Math.floor(seconds % 60);
+                    return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+                }
+
+                var marqueeTimeout = null;
+                var isMarqueeRunning = false;
+
+                function checkAndStartMarquee() {
+                    if (marqueeTimeout) { clearTimeout(marqueeTimeout); marqueeTimeout = null; }
+                    $title.stop(true, true);
+                    $title.css('left', '0');
+                    isMarqueeRunning = false;
+
+                    setTimeout(function () {
+                        var titleWidth = $title[0].scrollWidth;
+                        var wrapWidth = $('#musicTitleWrap')[0].clientWidth;
+
+                        if (titleWidth > wrapWidth) {
+                            isMarqueeRunning = true;
+
+                            function scrollLoop() {
+                                if (!isMarqueeRunning) return;
+                                var scrollDist = titleWidth - wrapWidth;
+                                var duration = (scrollDist / 25) * 1000;
+
+                                marqueeTimeout = setTimeout(function () {
+                                    if (!isMarqueeRunning) return;
+                                    $title.animate({ left: -scrollDist }, duration, 'linear', function () {
+                                        marqueeTimeout = setTimeout(function () {
+                                            if (!isMarqueeRunning) return;
+                                            $title.css('left', '0');
+                                            scrollLoop();
+                                        }, 3000);
+                                    });
+                                }, 1500);
+                            }
+                            scrollLoop();
+                        }
+                    }, 100);
+                }
+
+                // Render Playlist
+                function renderPlaylist() {
+                    $playlist.empty();
+                    if (tracks.length === 0) {
+                        $playlist.append(
+                            '<div class="music-track-item music-track-empty">'
+                            + '<span class="track-name">暂无音乐</span>'
+                            + '<span class="track-duration">--:--</span>'
+                            + '</div>'
+                        );
+                        return;
+                    }
+                    $.each(tracks, function (i, t) {
+                        var activeClass = (i === currentIndex) ? 'active' : '';
+                        var itemHtml = '<div class="music-track-item ' + activeClass + '" data-index="' + i + '">'
+                            + '<span class="track-name">' + t.title + '</span>'
+                            + '<span class="track-duration">' + t.duration + '</span>'
+                            + '</div>';
+                        $playlist.append(itemHtml);
+                    });
+                }
+
+                // Load track
+                function loadTrack(index) {
+                    if (tracks.length === 0) {
+                        $audio.removeAttribute('src');
+                        $title.text('未添加音乐');
+                        $artist.text('请按 README 添加本地音乐');
+                        $cover.hide().attr('src', '');
+                        $progressFill.css('width', '0%');
+                        $timeCurrent.text('00:00');
+                        $timeTotal.text('00:00');
+                        renderPlaylist();
+                        checkAndStartMarquee();
+                        return;
+                    }
+                    currentIndex = index;
+                    var track = tracks[currentIndex];
+                    $audio.src = track.src;
+                    $title.text(track.title);
+                    $artist.text(track.artist);
+                    if (track.cover) {
+                        $cover.show().attr('src', track.cover);
+                    } else {
+                        $cover.hide().attr('src', '');
+                    }
+                    $progressFill.css('width', '0%');
+                    $timeCurrent.text('00:00');
+                    $timeTotal.text(track.duration);
+                    renderPlaylist();
+                    checkAndStartMarquee();
+                }
+
+                // Play / Pause toggler
+                function togglePlay() {
+                    if (tracks.length === 0) return;
+                    if ($audio.paused) {
+                        $audio.play().then(function() {
+                            $player.addClass('playing');
+                        }).catch(function(e) {
+                            // Autoplay fallback warning
+                        });
+                    } else {
+                        $audio.pause();
+                        $player.removeClass('playing');
+                    }
+                }
+
+                // Prev / Next track
+                function changeTrack(direction) {
+                    if (tracks.length === 0) return;
+                    var newIndex = currentIndex + direction;
+                    if (newIndex < 0) newIndex = tracks.length - 1;
+                    if (newIndex >= tracks.length) newIndex = 0;
+                    loadTrack(newIndex);
+                    $audio.play().then(function() {
+                        $player.addClass('playing');
+                    });
+                }
+
+                // Audio Event Listeners for Progress Bar
+                $audio.ontimeupdate = function () {
+                    if ($audio.duration) {
+                        var pct = ($audio.currentTime / $audio.duration) * 100;
+                        $progressFill.css('width', pct + '%');
+                        $timeCurrent.text(formatTime($audio.currentTime));
+                    }
+                };
+
+                $audio.onloadedmetadata = function () {
+                    $timeTotal.text(formatTime($audio.duration));
+                };
+
+                // Seek audio when clicking progress bar
+                $progressBar.click(function (e) {
+                    var rect = this.getBoundingClientRect();
+                    var clickX = e.clientX - rect.left;
+                    var width = rect.width;
+                    if ($audio.duration && width > 0) {
+                        var newTime = (clickX / width) * $audio.duration;
+                        $audio.currentTime = newTime;
+                    }
+                });
+
+                // Bind Playback Controls
+                $playBtn.click(togglePlay);
+                $prevBtn.click(function () { changeTrack(-1); });
+                $nextBtn.click(function () { changeTrack(1); });
+
+                // Click playlist item
+                $(document).on('click', '.music-track-item', function () {
+                    var index = parseInt($(this).data('index'), 10);
+                    if (tracks.length === 0 || isNaN(index)) return;
+                    loadTrack(index);
+                    $audio.play().then(function() {
+                        $player.addClass('playing');
+                    }).catch(function () {});
+                });
+
+                // Auto next track when current ends
+                $audio.onended = function () {
+                    changeTrack(1);
+                };
+
+                // Expand/Collapse toggle handler
+                $toggle.on('click', function () {
+                    $player.removeClass('loaded').toggleClass('folded');
+                    var isFolded = $player.hasClass('folded');
+                    $toggle.text(isFolded ? '▶' : '◀');
+                });
+
+                // Fetch dynamic list of user uploaded songs from music/list.json
+                $.ajax({
+                    url: 'music/list.json',
+                    type: 'GET',
+                    dataType: 'json',
+                    cache: false,
+                    success: function (data) {
+                        if (data && data.length > 0) {
+                            tracks = data;
+                        }
+                        loadTrack(0);
+                    },
+                    error: function () {
+                        tracks = defaultTracks;
+                        loadTrack(0);
+                    }
+                });
+            })();
+        });
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

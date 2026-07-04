@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级搜索 - 在线书城</title>
+    <link rel="stylesheet" href="../bootstrap-5.3.8-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../css/shop.css" />
+    <style>
+        .search-hero {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 34px;
+            margin-bottom: 28px;
+            background:
+                linear-gradient(135deg, rgba(220, 165, 78, 0.13), rgba(15, 23, 42, 0.5)),
+                radial-gradient(circle at 85% 18%, rgba(232, 184, 75, 0.18), transparent 32%);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            position: relative;
+        }
+        .search-hero::after {
+            content: 'INDEX';
+            position: absolute;
+            right: 28px;
+            bottom: -12px;
+            font-size: 72px;
+            line-height: 1;
+            letter-spacing: 8px;
+            color: rgba(255,255,255,0.035);
+            font-weight: 800;
+            pointer-events: none;
+        }
+        .search-hero h1 { font-size: 30px; font-weight: 800; margin: 0 0 10px; letter-spacing: -0.5px; }
+        .search-hero p { color: var(--text-secondary); max-width: 680px; margin: 0; }
+        .shelf-panel {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-md);
+        }
+        .shelf-filter { padding: 22px; position: sticky; top: 86px; }
+        .shelf-filter-title { font-size: 15px; font-weight: 800; margin-bottom: 18px; color: var(--text); display: flex; gap: 8px; align-items: center; }
+        .shelf-filter label { color: var(--text-secondary); font-size: 12px; font-weight: 700; letter-spacing: .5px; margin-bottom: 7px; }
+        .shelf-filter .form-control,
+        .shelf-filter .form-select {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: var(--radius-md);
+            min-height: 42px;
+        }
+        .shelf-filter .form-control:focus,
+        .shelf-filter .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow-strong);
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+        }
+        .shelf-filter .form-control::placeholder { color: var(--text-muted); }
+        .shelf-filter .form-select option { background: #101827; color: #efedeb; }
+        .gallery-btn {
+            border: 0;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #0c1126;
+            font-weight: 800;
+            padding: 11px 16px;
+            transition: all var(--transition);
+        }
+        .gallery-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(220,165,78,.28); }
+        .ghost-btn {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 700;
+            padding: 10px 16px;
+        }
+        .ghost-btn:hover { border-color: var(--accent); color: var(--accent-strong); background: var(--accent-glow); }
+        .result-panel { padding: 24px; }
+        .result-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+        .result-count { color: var(--text-secondary); font-size: 14px; }
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            padding: 6px 11px;
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.04);
+            font-size: 12px;
+            margin: 0 6px 8px 0;
+        }
+        .filter-chip strong { color: var(--accent-strong); }
+        .mobile-filter-toggle { width: 100%; margin-bottom: 14px; display: none; }
+        .search-pagination .pagination { padding-bottom: 0; }
+        @media (max-width: 991px) {
+            .shelf-filter { position: static; }
+            .mobile-filter-toggle { display: block; }
+        }
+        @media (max-width: 768px) {
+            .search-hero { padding: 24px; border-radius: var(--radius-lg); }
+            .search-hero h1 { font-size: 24px; }
+            .result-panel { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="shop-header">
+        <div class="logo" onclick="location.href='home.html'">📚 在线<span>书城</span></div>
+        <nav class="shop-nav">
+            <a href="home.html"><span class="nav-label">首页</span></a>
+            <a href="book-list.html"><span class="nav-label">全部图书</span></a>
+            <a href="search.html" class="active">🔎 <span class="nav-label">找书</span></a>
+            <a href="help.html">？<span class="nav-label">帮助</span></a>
+            <a href="cart.html" class="cart-link">🛒 <span class="nav-label">购物车</span><span class="cart-badge" style="display:none;">0</span></a>
+            <a href="profile.html">👤 <span class="nav-label">我的</span></a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题">🌓</button>
+        </nav>
+    </header>
+
+    <main class="shop-main">
+        <section class="search-hero">
+            <h1>像翻书脊一样找书</h1>
+            <p>用关键词、分类和价格区间快速收拢书架；结果仍使用书城原有卡片，可直接进入详情或加入购物车。</p>
+        </section>
+
+        <button class="ghost-btn mobile-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel" aria-expanded="false" aria-controls="filterPanel">展开筛选条件</button>
+
+        <div class="row g-4 align-items-start">
+            <aside class="col-lg-3">
+                <div class="collapse d-lg-block" id="filterPanel">
+                    <form class="shelf-panel shelf-filter" id="searchForm">
+                        <div class="shelf-filter-title">🏷️ 书脊索引</div>
+                        <div class="mb-3">
+                            <label for="keywordInput" class="form-label">关键词</label>
+                            <input type="search" class="form-control" id="keywordInput" placeholder="书名 / 作者" autocomplete="off">
+                        </div>
+                        <div class="mb-3">
+                            <label for="categorySelect" class="form-label">分类</label>
+                            <select class="form-select" id="categorySelect"><option value="全部">全部分类</option></select>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="minPriceInput" class="form-label">最低价</label>
+                                <input type="number" min="0" step="1" class="form-control" id="minPriceInput" placeholder="0">
+                            </div>
+                            <div class="col-6">
+                                <label for="maxPriceInput" class="form-label">最高价</label>
+                                <input type="number" min="0" step="1" class="form-control" id="maxPriceInput" placeholder="不限">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="sortSelect" class="form-label">排序</label>
+                            <select class="form-select" id="sortSelect">
+                                <option value="default">默认排序</option>
+                                <option value="id-desc">最新上架</option>
+                                <option value="price-asc">价格从低到高</option>
+                                <option value="price-desc">价格从高到低</option>
+                                <option value="name-asc">书名 A-Z</option>
+                                <option value="stock-desc">库存从高到低</option>
+                            </select>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="gallery-btn">搜索书架</button>
+                            <button type="button" class="ghost-btn" id="resetBtn">重置条件</button>
+                        </div>
+                    </form>
+                </div>
+            </aside>
+
+            <section class="col-lg-9">
+                <div class="shelf-panel result-panel">
+                    <div class="result-toolbar">
+                        <div>
+                            <div class="page-title" style="margin-bottom:8px;">搜索结果 <small id="resultCount">加载中...</small></div>
+                            <div id="activeFilters"></div>
+                        </div>
+                        <a href="book-list.html" class="ghost-btn">返回全部图书</a>
+                    </div>
+                    <div class="book-grid" id="bookGrid">
+                        <div class="state-message"><span class="state-icon">📚</span>加载中...</div>
+                    </div>
+                    <div class="search-pagination" id="searchPagination"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="shop-footer">&copy; 2025 在线书城 &nbsp;|&nbsp; All Rights Reserved</footer>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/shop.js"></script>
+    <script>
+        $(document).ready(function () {
+            initTheme();
+            CartManager.updateBadge();
+
+            var allBooks = [];
+            var currentResults = [];
+            var currentPage = 1;
+            var pageSize = 12;
+
+            BookStore.load(function (books) {
+                allBooks = Array.isArray(books) ? books : [];
+                populateCategories();
+                applyUrlParams();
+                applySearch(1, false);
+            });
+
+            $('#searchForm').on('submit', function (e) {
+                e.preventDefault();
+                applySearch(1, true);
+            });
+            $('#categorySelect, #sortSelect').on('change', function () { applySearch(1, true); });
+            $('#minPriceInput, #maxPriceInput').on('change', function () { applySearch(1, true); });
+            $('#resetBtn').on('click', function () {
+                $('#keywordInput').val('');
+                $('#categorySelect').val('全部');
+                $('#minPriceInput').val('');
+                $('#maxPriceInput').val('');
+                $('#sortSelect').val('default');
+                applySearch(1, true);
+            });
+
+            function populateCategories() {
+                var cats = BookStore.getCategories();
+                var $select = $('#categorySelect');
+                $.each(cats, function (_, cat) {
+                    if (cat) $select.append('<option value="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</option>');
+                });
+            }
+            function applyUrlParams() {
+                var params = new URLSearchParams(window.location.search);
+                if (params.get('q')) $('#keywordInput').val(params.get('q'));
+                if (params.get('category')) $('#categorySelect').val(params.get('category'));
+                if (params.get('min')) $('#minPriceInput').val(params.get('min'));
+                if (params.get('max')) $('#maxPriceInput').val(params.get('max'));
+                if (params.get('sort')) $('#sortSelect').val(params.get('sort'));
+            }
+            function applySearch(page, updateUrl) {
+                currentPage = page || 1;
+                var keyword = $.trim($('#keywordInput').val());
+                var category = $('#categorySelect').val() || '全部';
+                var minPrice = parseFloat($('#minPriceInput').val());
+                var maxPrice = parseFloat($('#maxPriceInput').val());
+                var sortKey = $('#sortSelect').val();
+
+                var results = BookStore.search(keyword, category);
+                results = $.grep(results, function (book) {
+                    var price = Number(book.price || 0);
+                    if (!isNaN(minPrice) && price < minPrice) return false;
+                    if (!isNaN(maxPrice) && price > maxPrice) return false;
+                    return true;
+                });
+                currentResults = sortBooks(results, sortKey);
+                renderFilters(keyword, category, minPrice, maxPrice, sortKey);
+                renderResultPage(currentPage);
+                if (updateUrl) syncUrl(keyword, category, minPrice, maxPrice, sortKey);
+            }
+            function renderResultPage(page) {
+                var $grid = $('#bookGrid').empty().removeClass('book-list-view').addClass('book-grid');
+                $('#searchPagination').empty();
+                if (currentResults.length === 0) {
+                    $('#resultCount').text('未找到匹配书目');
+                    $grid.html('<div class="state-message"><span class="state-icon">🔍</span>没有找到符合条件的图书</div>');
+                    return;
+                }
+                var totalPages = Math.ceil(currentResults.length / pageSize) || 1;
+                currentPage = Math.min(Math.max(page, 1), totalPages);
+                var start = (currentPage - 1) * pageSize;
+                var pageBooks = currentResults.slice(start, start + pageSize);
+                $.each(pageBooks, function (_, book) { $grid.append(renderBookCard(book)); });
+                $('#resultCount').text('共 ' + currentResults.length + ' 本 · 第 ' + currentPage + '/' + totalPages + ' 页');
+                $('#searchPagination').html(renderPagination(currentPage, totalPages));
+                pageClickHandler = function (p) { renderResultPage(p); };
+            }
+            function renderFilters(keyword, category, minPrice, maxPrice, sortKey) {
+                var chips = [];
+                if (keyword) chips.push(['关键词', keyword]);
+                if (category && category !== '全部') chips.push(['分类', category]);
+                if (!isNaN(minPrice)) chips.push(['最低价', '¥' + minPrice]);
+                if (!isNaN(maxPrice)) chips.push(['最高价', '¥' + maxPrice]);
+                if (sortKey && sortKey !== 'default') chips.push(['排序', $('#sortSelect option:selected').text()]);
+                $('#activeFilters').html(chips.map(function (chip) {
+                    return '<span class="filter-chip">' + chip[0] + '<strong>' + escapeHtml(chip[1]) + '</strong></span>';
+                }).join(''));
+            }
+            function syncUrl(keyword, category, minPrice, maxPrice, sortKey) {
+                var params = new URLSearchParams();
+                if (keyword) params.set('q', keyword);
+                if (category && category !== '全部') params.set('category', category);
+                if (!isNaN(minPrice)) params.set('min', minPrice);
+                if (!isNaN(maxPrice)) params.set('max', maxPrice);
+                if (sortKey && sortKey !== 'default') params.set('sort', sortKey);
+                var next = params.toString() ? ('?' + params.toString()) : window.location.pathname;
+                history.replaceState(null, '', next);
+            }
+            function escapeHtml(value) { return $('<div>').text(value == null ? '' : value).html(); }
+            function initTheme() {
+                var savedTheme = localStorage.getItem('currentTheme');
+                if (savedTheme === 'light') $('body').addClass('light-theme');
+                $('#themeToggleBtn').click(function () {
+                    $('body').toggleClass('light-theme');
+                    var isLight = $('body').hasClass('light-theme');
+                    localStorage.setItem('currentTheme', isLight ? 'light' : 'dark');
+                });
+            }
+        });
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

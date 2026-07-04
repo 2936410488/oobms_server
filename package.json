@@ -1,0 +1,12 @@
+{
+  "name": "oobms-server",
+  "version": "1.0.0",
+  "description": "在线书城本地后端版：静态页面 + 可写 data/user.json 的用户管理 API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "music:list": "node shop/music/generate_list.js"
+  },
+  "private": true
+}

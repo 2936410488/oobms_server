@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>图书列表</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: var(--clr-bg); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+        .reorder-panel { padding: 18px 24px; border-bottom: 1px solid var(--clr-border); background: rgba(255, 255, 255, 0.02); }
+        .search-panel { padding: 18px 24px; border-bottom: 1px solid var(--clr-border); background: linear-gradient(135deg, rgba(255,255,255,0.035), rgba(220,165,78,0.035)); }
+        .search-form { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+        .search-field { min-width: 220px; flex: 1; }
+        .search-field.compact { flex: 0 0 170px; min-width: 170px; }
+        .search-field label { display: block; margin-bottom: 6px; color: var(--clr-text-secondary); font-size: 12px; font-weight: 600; }
+        .search-field input,
+        .search-field select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--clr-border); border-radius: var(--radius-md); background: var(--clr-surface); color: var(--clr-text); outline: none; transition: all var(--transition); }
+        .search-field input:focus,
+        .search-field select:focus { border-color: var(--clr-primary); box-shadow: 0 0 0 3px var(--clr-primary-glow); }
+        .search-clear-btn { padding: 10px 18px; border: 1px solid var(--clr-border); border-radius: var(--radius-md); background: transparent; color: var(--clr-text-secondary); cursor: pointer; font-weight: 600; transition: all var(--transition); }
+        .search-clear-btn:hover { border-color: var(--clr-primary); color: var(--clr-primary-hover); background: var(--clr-primary-glow); }
+        .search-result-hint { width: 100%; color: var(--clr-text-muted); font-size: 12px; }
+        .reorder-form { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+        .reorder-field { min-width: 160px; }
+        .reorder-field label { display: block; margin-bottom: 6px; color: var(--clr-text-secondary); font-size: 12px; font-weight: 600; }
+        .reorder-field input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--clr-border); border-radius: var(--radius-md); background: var(--clr-surface); color: var(--clr-text); outline: none; }
+        .reorder-field input:focus { border-color: var(--clr-primary); box-shadow: 0 0 0 3px rgba(220, 165, 78, 0.08); }
+        .reorder-form .btn-primary { margin-top: 22px; }
+        .reorder-hint { width: 100%; color: var(--clr-text-muted); font-size: 12px; }
+        label.error { display: block; margin-top: 5px; color: var(--clr-danger); font-size: 12px; }
+        input.error { border-color: var(--clr-danger) !important; }
+        .order-index { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 8px; border-radius: var(--radius-full); background: rgba(220, 165, 78, 0.12); color: var(--clr-primary); font-weight: 700; }
+        .drag-handle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--clr-border); border-radius: var(--radius-sm); color: var(--clr-text-muted); background: rgba(255,255,255,0.03); cursor: grab; user-select: none; }
+        .drag-handle:active { cursor: grabbing; }
+        .sortable-row-placeholder td { height: 58px; border: 1.5px dashed var(--clr-primary) !important; background: var(--clr-primary-glow) !important; }
+        .sortable-row-helper { display: table; opacity: 0.92; box-shadow: var(--shadow-lg); background: var(--clr-surface-strong); }
+        .data-table tbody tr { transition: background var(--transition), transform var(--transition); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="toolbar-row" style="padding:20px 24px;border-bottom:1px solid var(--clr-border);margin-bottom:0;">
+            <h3 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;">📚 图书管理列表</h3>
+            <a href="book-add.html" class="btn-primary">➕ 添加图书</a>
+        </div>
+        <div class="search-panel">
+            <form id="bookSearchForm" class="search-form" novalidate>
+                <div class="search-field">
+                    <label for="bookSearchInput">检索书籍</label>
+                    <input type="search" id="bookSearchInput" placeholder="输入书名、作者、分类或 ID" autocomplete="off" />
+                </div>
+                <div class="search-field compact">
+                    <label for="bookCategoryFilter">分类</label>
+                    <select id="bookCategoryFilter">
+                        <option value="">全部分类</option>
+                    </select>
+                </div>
+                <button type="button" id="bookSearchClear" class="search-clear-btn">清空</button>
+                <div class="search-result-hint" id="bookSearchHint">支持书名 / 作者 / 分类 / ID 模糊检索。</div>
+            </form>
+        </div>
+        <div class="reorder-panel">
+            <form id="reorderForm" class="reorder-form" novalidate>
+                <div class="reorder-field">
+                    <label for="reorderBookId">图书 ID</label>
+                    <input type="number" id="reorderBookId" name="reorderBookId" min="1" placeholder="例如 12" />
+                </div>
+                <div class="reorder-field">
+                    <label for="reorderTarget">移动到第几位</label>
+                    <input type="number" id="reorderTarget" name="reorderTarget" min="1" placeholder="例如 1" />
+                </div>
+                <button type="submit" class="btn-primary">调整顺序</button>
+                <div class="reorder-hint" id="reorderHint">输入图书 ID 和目标位置，提交前会用 jQuery Validation 校验。</div>
+            </form>
+        </div>
+        <div id="bookTableWrapper" style="padding:24px;">
+            <div class="state-loading">加载中...</div>
+        </div>
+    </div>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var DATA_VERSION = 4;
+            var cachedVer = localStorage.getItem('bookDataVersion');
+            if (cachedVer != DATA_VERSION) {
+                localStorage.removeItem('adminBooks');
+                localStorage.setItem('bookDataVersion', DATA_VERSION);
+            }
+            setupReorderValidation();
+            setupBookSearch();
+            loadBooks();
+        });
+
+        function getBooks() {
+            var data = localStorage.getItem('adminBooks');
+            if (data) {
+                try { return JSON.parse(data); } catch(e) {}
+            }
+            return null;
+        }
+
+        function saveBooks(books) {
+            localStorage.setItem('adminBooks', JSON.stringify(books));
+        }
+
+        function setupReorderValidation() {
+            if (!$.validator) {
+                $('#reorderHint').text('jQuery Validation 插件加载失败，请检查网络后刷新页面。');
+                return;
+            }
+
+            $.validator.addMethod('bookIdExists', function (value) {
+                var id = parseInt(value, 10);
+                var books = getBooks() || [];
+                var exists = false;
+                $.each(books, function (_, book) {
+                    if (book.id === id) {
+                        exists = true;
+                        return false;
+                    }
+                });
+                return exists;
+            }, '请输入列表中存在的图书 ID');
+
+            $.validator.addMethod('targetInRange', function (value) {
+                var target = parseInt(value, 10);
+                var books = getBooks() || [];
+                return target >= 1 && target <= books.length;
+            }, function () {
+                var books = getBooks() || [];
+                return '目标位置必须在 1 到 ' + books.length + ' 之间';
+            });
+
+            $('#reorderForm').validate({
+                rules: {
+                    reorderBookId: { required: true, digits: true, min: 1, bookIdExists: true },
+                    reorderTarget: { required: true, digits: true, min: 1, targetInRange: true }
+                },
+                messages: {
+                    reorderBookId: { required: '请输入图书 ID', digits: '图书 ID 必须是整数', min: '图书 ID 必须大于 0' },
+                    reorderTarget: { required: '请输入目标位置', digits: '目标位置必须是整数', min: '目标位置必须大于 0' }
+                },
+                submitHandler: function () {
+                    reorderBook(parseInt($('#reorderBookId').val(), 10), parseInt($('#reorderTarget').val(), 10));
+                }
+            });
+        }
+
+        function reorderBook(bookId, targetPosition) {
+            var books = getBooks() || [];
+            var currentIndex = -1;
+            $.each(books, function (i, book) {
+                if (book.id === bookId) {
+                    currentIndex = i;
+                    return false;
+                }
+            });
+            if (currentIndex === -1) return;
+
+            var targetIndex = targetPosition - 1;
+            var moved = books.splice(currentIndex, 1)[0];
+            books.splice(targetIndex, 0, moved);
+            saveBooks(books);
+            renderTable(books);
+            $('#reorderHint').text('已将《' + moved.name + '》移动到第 ' + targetPosition + ' 位。');
+        }
+
+        function loadBooks() {
+            var existing = getBooks();
+            if (existing) {
+                renderTable(existing);
+                return;
+            }
+            $.ajax({
+                url: '../data/books.json',
+                type: 'GET',
+                dataType: 'json',
+                success: function (books) {
+                    saveBooks(books);
+                    renderTable(books);
+                },
+                error: function () {
+                    $('#bookTableWrapper').html('<div class="state-empty">无法加载图书数据</div>');
+                }
+            });
+        }
+
+        var currentSearchKeyword = '';
+        var currentCategoryFilter = '';
+
+        function setupBookSearch() {
+            $('#bookSearchInput').on('input', function () {
+                currentSearchKeyword = $.trim($(this).val()).toLowerCase();
+                renderTable(getBooks() || []);
+            });
+            $('#bookCategoryFilter').on('change', function () {
+                currentCategoryFilter = $(this).val();
+                renderTable(getBooks() || []);
+            });
+            $('#bookSearchClear').on('click', function () {
+                currentSearchKeyword = '';
+                currentCategoryFilter = '';
+                $('#bookSearchInput').val('');
+                $('#bookCategoryFilter').val('');
+                renderTable(getBooks() || []);
+            });
+            $('#bookSearchForm').on('submit', function (e) {
+                e.preventDefault();
+            });
+        }
+
+        function updateCategoryFilter(books) {
+            var current = $('#bookCategoryFilter').val() || '';
+            var categories = [];
+            $.each(books || [], function (_, book) {
+                if (book.category && categories.indexOf(book.category) === -1) categories.push(book.category);
+            });
+            categories.sort();
+            var html = '<option value="">全部分类</option>';
+            $.each(categories, function (_, category) {
+                html += '<option value="' + category + '">' + category + '</option>';
+            });
+            $('#bookCategoryFilter').html(html).val(current);
+            if (current && categories.indexOf(current) === -1) {
+                currentCategoryFilter = '';
+                $('#bookCategoryFilter').val('');
+            }
+        }
+
+        function filterBooks(books) {
+            var keyword = currentSearchKeyword;
+            var category = currentCategoryFilter;
+            if (!keyword && !category) return books;
+            return $.grep(books, function (book) {
+                var matchCategory = !category || book.category === category;
+                var haystack = [book.id, book.name, book.author, book.category, book.price, book.stock].join(' ').toLowerCase();
+                var matchKeyword = !keyword || haystack.indexOf(keyword) !== -1;
+                return matchCategory && matchKeyword;
+            });
+        }
+
+        function renderTable(books) {
+            books = books || [];
+            updateCategoryFilter(books);
+            var filteredBooks = filterBooks(books);
+            var isFiltering = !!currentSearchKeyword || !!currentCategoryFilter;
+
+            if (books.length === 0) {
+                $('#bookTableWrapper').html('<div class="state-empty">暂无图书数据</div>');
+                $('#bookSearchHint').text('当前没有可检索的图书数据。');
+                return;
+            }
+            if (filteredBooks.length === 0) {
+                $('#bookTableWrapper').html('<div class="state-empty">没有找到匹配的书籍</div>');
+                $('#bookSearchHint').text('未找到结果，可换个关键词或清空筛选。');
+                return;
+            }
+            $('#bookSearchHint').text(isFiltering ? '已找到 ' + filteredBooks.length + ' / ' + books.length + ' 本匹配书籍。' : '共 ' + books.length + ' 本书，支持书名 / 作者 / 分类 / ID 模糊检索。');
+
+            var html = '<table class="data-table draggable-table"><thead><tr>'
+                + '<th>拖拽</th><th>顺序</th><th>封面</th><th>ID</th><th>书名</th><th>作者</th><th>分类</th><th>价格</th><th>库存</th><th>操作</th>'
+                + '</tr></thead><tbody>';
+
+            $.each(filteredBooks, function (i, book) {
+                var coverHtml = '<span class="cover-placeholder">无</span>';
+                if (book.cover) {
+                    coverHtml = '<img class="cover-thumb" src="' + book.cover + '" alt="封面" onerror="this.style.display=\'none\'" />';
+                }
+                html += '<tr data-book-id="' + book.id + '">'
+                    + '<td><span class="drag-handle" title="拖拽换位">↕</span></td>'
+                    + '<td><span class="order-index">' + (i + 1) + '</span></td>'
+                    + '<td>' + coverHtml + '</td>'
+                    + '<td>' + book.id + '</td>'
+                    + '<td><strong>' + book.name + '</strong></td>'
+                    + '<td>' + book.author + '</td>'
+                    + '<td><span class="tag tag-category">' + book.category + '</span></td>'
+                    + '<td>¥' + (book.price != null ? Number(book.price).toFixed(2) : '0.00') + '</td>'
+                    + '<td>' + (book.stock != null ? book.stock : 0) + '</td>'
+                    + '<td>'
+                    + '<button class="btn-sm btn-edit" onclick="editBook(' + book.id + ')">编辑</button>'
+                    + '<button class="btn-sm btn-del" onclick="deleteBook(' + book.id + ')" style="margin-left:4px;">删除</button>'
+                    + '</td>'
+                    + '</tr>';
+            });
+
+            html += '</tbody></table>';
+            $('#bookTableWrapper').html(html);
+            initBookDragSort();
+        }
+
+        function initBookDragSort() {
+            if (!$.fn.sortable) {
+                $('#reorderHint').text('jQuery UI 插件加载失败，请检查网络后刷新页面。');
+                return;
+            }
+            $('#bookTableWrapper tbody').sortable({
+                items: '> tr',
+                handle: '.drag-handle',
+                placeholder: 'sortable-row-placeholder',
+                helper: function (_, tr) {
+                    var $originals = tr.children();
+                    var $helper = tr.clone().addClass('sortable-row-helper');
+                    $helper.children().each(function (index) {
+                        $(this).width($originals.eq(index).width());
+                    });
+                    return $helper;
+                },
+                forcePlaceholderSize: true,
+                tolerance: 'pointer',
+                update: function () {
+                    var oldBooks = getBooks() || [];
+                    var byId = {};
+                    $.each(oldBooks, function (_, book) { byId[book.id] = book; });
+                    var sortedVisible = $(this).children('tr').map(function () {
+                        return byId[parseInt($(this).data('book-id'), 10)];
+                    }).get().filter(Boolean);
+                    var visibleIds = sortedVisible.map(function (book) { return book.id; });
+                    var visibleIndex = 0;
+                    var sorted = $.map(oldBooks, function (book) {
+                        if (visibleIds.indexOf(book.id) !== -1) {
+                            return sortedVisible[visibleIndex++];
+                        }
+                        return book;
+                    });
+                    saveBooks(sorted);
+                    renderTable(sorted);
+                    $('#reorderHint').text('已通过拖拽更新图书顺序。');
+                }
+            });
+        }
+
+        function editBook(id) {
+            window.location.href = 'book-add.html?id=' + id;
+        }
+
+        function deleteBook(id) {
+            if (!confirm('确定要删除该图书吗？')) return;
+            var books = getBooks();
+            books = $.grep(books, function (b) { return b.id !== id; });
+            saveBooks(books);
+            renderTable(books);
+        }
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

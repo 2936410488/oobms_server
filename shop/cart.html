@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - 在线书城</title>
+    <link rel="stylesheet" type="text/css" href="../css/shop.css" />
+</head>
+<body>
+
+    <!-- ====== 顶部导航 ====== -->
+    <header class="shop-header">
+        <div class="logo" onclick="location.href='index.html'">
+            📚 在线<span>书城</span>
+        </div>
+        <nav class="shop-nav">
+            <a href="home.html">🏠 <span class="nav-label">首页</span></a>
+            <a href="book-list.html">📚 <span class="nav-label">全部图书</span></a>
+            <a href="search.html">🔎 <span class="nav-label">找书</span></a>
+            <a href="help.html">？<span class="nav-label">帮助</span></a>
+            <a href="cart.html" class="active cart-link">
+                🛒 <span class="nav-label">购物车</span>
+                <span class="cart-badge" style="display:none;">0</span>
+            </a>
+            <a href="profile.html">👤 <span class="nav-label">我的</span></a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题">🌓</button>
+        </nav>
+    </header>
+
+    <!-- ====== 主内容 ====== -->
+    <main class="shop-main">
+
+        <div class="page-title">
+            购物车 <small>管理你的图书选购清单</small>
+        </div>
+
+        <div class="cart-container" id="cartContainer">
+            <!-- 由 JS 渲染 -->
+        </div>
+
+    </main>
+
+    <!-- ====== 页脚 ====== -->
+    <footer class="shop-footer">
+        &copy; 2025 在线书城 &nbsp;|&nbsp; All Rights Reserved
+    </footer>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/shop.js"></script>
+    <script>
+        $(document).ready(function () {
+            /* ========== 夜间/日间模式切换 ========== */
+            (function () {
+                var savedTheme = localStorage.getItem('currentTheme');
+                if (savedTheme === 'light') {
+                    $('body').addClass('light-theme');
+                }
+
+                $('#themeToggleBtn').click(function () {
+                    $('body').toggleClass('light-theme');
+                    var isLight = $('body').hasClass('light-theme');
+                    localStorage.setItem('currentTheme', isLight ? 'light' : 'dark');
+                });
+            })();
+
+            CartManager.updateBadge();
+            renderCart();
+        });
+
+        function renderCart() {
+            var cart = CartManager.getCart();
+            var $container = $('#cartContainer');
+
+            if (cart.length === 0) {
+                $container.html(
+                    '<div class="cart-empty">'
+                    + '<span class="empty-icon">🛒</span>'
+                    + '<p>购物车是空的</p>'
+                    + '<a href="book-list.html" class="go-shop-btn">去逛逛</a>'
+                    + '</div>'
+                );
+                return;
+            }
+
+            var html = '';
+
+            // 表头
+            html += '<div class="cart-header">'
+                + '<span>商品信息</span>'
+                + '<span>单价</span>'
+                + '<span>数量</span>'
+                + '<span>小计</span>'
+                + '<span></span>'
+                + '</div>';
+
+            // 商品项
+            $.each(cart, function (i, item) {
+                var subtotal = (item.price * item.qty).toFixed(2);
+                html += '<div class="cart-item" data-id="' + item.id + '">'
+                    + '<div class="cart-item-info">'
+                    + '<div class="cart-item-cover ' + (item.coverClass || 'book-cover-color-0') + '">📖</div>'
+                    + '<div class="cart-item-name">' + item.name + '</div>'
+                    + '</div>'
+                    + '<div class="cart-item-price">' + item.price.toFixed(2) + '</div>'
+                    + '<div class="qty-control">'
+                    + '<button class="qty-btn minus" onclick="changeQty(' + item.id + ', -1)">−</button>'
+                    + '<input type="text" class="qty-input" value="' + item.qty + '" onchange="inputQty(' + item.id + ', this.value)" />'
+                    + '<button class="qty-btn plus" onclick="changeQty(' + item.id + ', 1)">+</button>'
+                    + '</div>'
+                    + '<div class="cart-item-subtotal">' + subtotal + '</div>'
+                    + '<button class="cart-item-remove" onclick="removeItem(' + item.id + ')">✕</button>'
+                    + '</div>';
+            });
+
+            // 底部
+            var total = CartManager.getTotal().toFixed(2);
+            html += '<div class="cart-footer">'
+                + '<div>'
+                + '<button class="clear-btn" onclick="clearCart()">清空购物车</button>'
+                + '</div>'
+                + '<div class="cart-total">'
+                + '合计：<strong>' + total + '</strong>'
+                + '</div>'
+                + '<a href="javascript:void(0)" class="checkout-btn" onclick="goCheckout()">去结算</a>'
+                + '</div>';
+
+            $container.html(html);
+        }
+
+        function changeQty(bookId, delta) {
+            var cart = CartManager.getCart();
+            var found = null;
+            $.each(cart, function (i, item) {
+                if (item.id === bookId) {
+                    found = item;
+                    return false;
+                }
+            });
+            if (!found) return;
+            var newQty = found.qty + delta;
+            if (newQty < 1) return;
+            if (newQty > 99) {
+                showNotification('单件商品最多购买99件', 'error');
+                return;
+            }
+            CartManager.updateQty(bookId, newQty);
+            renderCart();
+            CartManager.updateBadge();
+        }
+
+        function inputQty(bookId, val) {
+            var qty = parseInt(val);
+            if (isNaN(qty) || qty < 1) {
+                renderCart();
+                return;
+            }
+            if (qty > 99) {
+                showNotification('单件商品最多购买99件', 'error');
+                renderCart();
+                return;
+            }
+            CartManager.updateQty(bookId, qty);
+            renderCart();
+            CartManager.updateBadge();
+        }
+
+        function removeItem(bookId) {
+            CartManager.remove(bookId);
+            renderCart();
+            CartManager.updateBadge();
+            showNotification('已移除该商品', 'info');
+        }
+
+        function clearCart() {
+            if (!confirm('确定要清空购物车吗？')) return;
+            CartManager.clear();
+            renderCart();
+            showNotification('购物车已清空', 'info');
+        }
+
+        function goCheckout() {
+            if (!requireLogin()) return;
+            window.location.href = 'checkout.html';
+        }
+    </script>
+
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

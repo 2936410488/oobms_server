@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的 - 在线书城</title>
+    <link rel="stylesheet" type="text/css" href="../css/shop.css" />
+</head>
+<body>
+
+    <!-- ====== 顶部导航 ====== -->
+    <header class="shop-header">
+        <div class="logo" onclick="location.href='index.html'">
+            📚 在线<span>书城</span>
+        </div>
+        <nav class="shop-nav">
+            <a href="home.html">🏠 <span class="nav-label">首页</span></a>
+            <a href="book-list.html">📚 <span class="nav-label">全部图书</span></a>
+            <a href="search.html">🔎 <span class="nav-label">找书</span></a>
+            <a href="help.html">？<span class="nav-label">帮助</span></a>
+            <a href="cart.html" class="cart-link">
+                🛒 <span class="nav-label">购物车</span>
+                <span class="cart-badge" style="display:none;">0</span>
+            </a>
+            <a href="profile.html" class="active">👤 <span class="nav-label">我的</span></a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题">🌓</button>
+        </nav>
+    </header>
+
+    <!-- ====== 主内容 ====== -->
+    <main class="shop-main">
+
+        <div class="page-title">
+            个人中心 <small>管理你的账户和订单</small>
+        </div>
+
+        <div class="user-container" id="userContainer">
+            <!-- 由 JS 渲染 -->
+        </div>
+
+    </main>
+
+    <!-- ====== 页脚 ====== -->
+    <footer class="shop-footer">
+        &copy; 2025 在线书城 &nbsp;|&nbsp; All Rights Reserved
+    </footer>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/shop.js"></script>
+    <script>
+        $(document).ready(function () {
+            /* ========== 夜间/日间模式切换 ========== */
+            (function () {
+                var savedTheme = localStorage.getItem('currentTheme');
+                if (savedTheme === 'light') {
+                    $('body').addClass('light-theme');
+                }
+
+                $('#themeToggleBtn').click(function () {
+                    $('body').toggleClass('light-theme');
+                    var isLight = $('body').hasClass('light-theme');
+                    localStorage.setItem('currentTheme', isLight ? 'light' : 'dark');
+                });
+            })();
+
+            CartManager.updateBadge();
+
+            // 检测是否为登录状态
+            var userStr = sessionStorage.getItem('currentUser');
+            if (!userStr) {
+                $('#userContainer').html(
+                    '<div class="empty-state">'
+                    + '<span class="empty-icon">👤</span>'
+                    + '<p>请先登录</p>'
+                    + '<a href="../login.html?redirect=' + encodeURIComponent(window.location.href) + '" class="action-link">去登录</a>'
+                    + '</div>'
+                );
+                return;
+            }
+
+            var user = JSON.parse(userStr);
+            var currentTab = 'orders';
+            // 检测URL参数
+            var params = new URLSearchParams(window.location.search);
+            if (params.get('order')) currentTab = 'orders';
+
+            renderUserPage(user, currentTab);
+
+            function renderUserPage(user, tab) {
+                var html = '';
+
+                // 左侧边栏
+                html += '<div class="user-sidebar">';
+                var avatarContent = (user.avatar && user.avatar.indexOf('data:') === 0)
+                    ? '<img src="' + user.avatar + '" alt="Avatar" />'
+                    : (user.avatar || user.username.charAt(0).toUpperCase());
+                html += '<div class="user-avatar" id="userAvatarContainer" title="点击上传新头像" style="cursor:pointer;" onclick="triggerAvatarUpload()">' + avatarContent + '</div>';
+                html += '<div class="user-name">' + user.username + '</div>';
+                html += '<div class="user-role">' + (user.role || '普通用户') + '</div>';
+                html += '<ul class="user-menu">';
+                html += '<li class="' + (tab === 'orders' ? 'active' : '') + '" onclick="switchTab(\'orders\')">📋 我的订单</li>';
+                html += '<li class="' + (tab === 'phoneSearch' ? 'active' : '') + '" onclick="switchTab(\'phoneSearch\')">📞 手机查单</li>';
+                html += '<li class="' + (tab === 'info' ? 'active' : '') + '" onclick="switchTab(\'info\')">👤 个人信息</li>';
+                html += '</ul>';
+                html += '<div class="logout-link"><a href="javascript:void(0)" onclick="doLogout()">🚪 退出登录</a></div>';
+                html += '</div>';
+
+                // 右侧内容
+                html += '<div class="user-content" id="userContent">';
+                html += '</div>';
+
+                // 隐藏的文件上传控件
+                html += '<input type="file" id="avatarUploadInput" style="display:none;" accept="image/*" />';
+
+                $('#userContainer').html(html);
+
+                // 绑定头像上传逻辑
+                $('#avatarUploadInput').on('change', function (e) {
+                    var file = e.target.files[0];
+                    if (file) {
+                        var reader = new FileReader();
+                        reader.onload = function (event) {
+                            var base64Data = event.target.result;
+
+                            // 更新当前登录用户
+                            user.avatar = base64Data;
+                            sessionStorage.setItem('currentUser', JSON.stringify(user));
+
+                            // 通过本地后端写入 data/user.json
+                            $.ajax({
+                                url: '/api/users/' + user.id,
+                                method: 'PUT',
+                                contentType: 'application/json',
+                                data: JSON.stringify(user),
+                                success: function (savedUser) {
+                                    sessionStorage.setItem('currentUser', JSON.stringify(savedUser));
+                                    renderUserPage(savedUser, tab);
+                                    showNotification('🎉 头像更新成功，已写入 data/user.json！', 'success');
+                                },
+                                error: function (xhr) {
+                                    renderUserPage(user, tab);
+                                    var msg = (xhr.responseJSON && xhr.responseJSON.error) || '头像已更新到当前会话，但写入 data/user.json 失败';
+                                    showNotification('⚠️ ' + msg, 'error');
+                                }
+                            });
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+
+                if (tab === 'orders') renderOrders();
+                else if (tab === 'phoneSearch') renderPhoneSearch();
+                else renderUserInfo(user);
+            }
+        });
+
+        function switchTab(tab) {
+            $('.user-menu li').removeClass('active');
+            if (tab === 'orders') {
+                $('.user-menu li:eq(0)').addClass('active');
+                renderOrders();
+            } else if (tab === 'phoneSearch') {
+                $('.user-menu li:eq(1)').addClass('active');
+                renderPhoneSearch();
+            } else {
+                $('.user-menu li:eq(2)').addClass('active');
+                var user = JSON.parse(sessionStorage.getItem('currentUser'));
+                renderUserInfo(user);
+            }
+        }
+
+        function renderOrders() {
+            var orders = JSON.parse(localStorage.getItem('shopOrders') || '[]');
+            var $content = $('#userContent');
+
+            var html = '<h3>📋 我的订单</h3>';
+
+            if (orders.length === 0) {
+                html += '<div class="empty-state">'
+                    + '<span class="empty-icon">📄</span>'
+                    + '<p>暂无订单</p>'
+                    + '<a href="book-list.html" class="action-link">去逛逛</a>'
+                    + '</div>';
+                $content.html(html);
+                return;
+            }
+
+            $.each(orders, function (i, order) {
+                html += '<div class="order-card">';
+                html += '<div class="order-header">'
+                    + '<span>订单号：' + order.id + '</span>'
+                    + '<span>' + order.time + '</span>'
+                    + '<span class="order-status">' + (order.status || '已完成') + '</span>'
+                    + '</div>';
+                html += '<div class="order-items">';
+                $.each(order.items, function (j, item) {
+                    html += '<div class="order-item">'
+                        + '<span>' + item.name + ' × ' + item.qty + '</span>'
+                        + '<span>¥' + (item.price * item.qty).toFixed(2) + '</span>'
+                        + '</div>';
+                });
+                html += '</div>';
+                html += '<div class="order-total">合计：<span>¥' + order.total.toFixed(2) + '</span></div>';
+                html += '<div class="order-receiver-info">'
+                    + '收货人：' + order.receiver + ' &nbsp;|&nbsp; ' + order.phone + ' &nbsp;|&nbsp; ' + order.address
+                    + '</div>';
+                html += '</div>';
+            });
+
+            $content.html(html);
+        }
+
+        function renderUserInfo(user) {
+            var $content = $('#userContent');
+            var html = '<h3>👤 个人信息</h3>';
+            html += '<div class="user-info-section">';
+            html += '<div class="user-info-row">'
+                + '<span class="info-label">用户名</span>'
+                + '<span class="info-value">' + user.username + '</span>'
+                + '</div>';
+            html += '<div class="user-info-row">'
+                + '<span class="info-label">角色</span>'
+                + '<span class="info-value">' + (user.role || '普通用户') + '</span>'
+                + '</div>';
+            html += '<div class="user-info-row">'
+                + '<span class="info-label">手机号</span>'
+                + '<span class="info-value">' + (user.phone || '未设置') + '</span>'
+                + '</div>';
+            html += '<div class="user-info-row">'
+                + '<span class="info-label">状态</span>'
+                + '<span class="info-value status-normal">正常</span>'
+                + '</div>';
+            html += '</div>';
+            $content.html(html);
+        }
+
+        function renderPhoneSearch() {
+            var $content = $('#userContent');
+            var html = '<h3>📞 手机号查询订单</h3>';
+            html += '<div class="phone-search-box">';
+            html += '<p class="search-hint">输入收货人手机号，查询关联的所有订单。</p>';
+            html += '<div class="search-input-group">';
+            html += '<input type="tel" id="phoneSearchInput" placeholder="请输入手机号" />';
+            html += '<button id="phoneSearchBtn">查 询</button>';
+            html += '</div>';
+            html += '<div id="phoneSearchResult" class="search-result-area"></div>';
+            html += '</div>';
+            $content.html(html);
+
+            // 回车查询
+            $('#phoneSearchInput').on('keydown', function (e) {
+                if (e.key === 'Enter') { doPhoneSearch(); }
+            });
+            $('#phoneSearchBtn').on('click', doPhoneSearch);
+        }
+
+        function doPhoneSearch() {
+            var phone = $.trim($('#phoneSearchInput').val());
+            var $result = $('#phoneSearchResult');
+
+            if (!phone) {
+                $result.html('<div class="phone-search-error">请输入手机号</div>');
+                return;
+            }
+            if (!/^1\d{10}$/.test(phone)) {
+                $result.html('<div class="phone-search-error">请输入正确的11位手机号</div>');
+                return;
+            }
+
+            var orders = JSON.parse(localStorage.getItem('shopOrders') || '[]');
+            var matched = orders.filter(function (o) { return o.phone === phone; });
+
+            if (matched.length === 0) {
+                $result.html('<div class="empty-state">'
+                    + '<span class="empty-icon search-result-icon-lg">📭</span>'
+                    + '<p>未找到该手机号的相关订单</p></div>');
+                return;
+            }
+
+            var html = '<div class="search-result-msg">共找到 <strong>' + matched.length + '</strong> 条订单</div>';
+            $.each(matched, function (i, order) {
+                html += '<div class="order-card">';
+                html += '<div class="order-header">'
+                    + '<span>订单号：' + order.id + '</span>'
+                    + '<span>' + order.time + '</span>'
+                    + '<span class="order-status">' + (order.status || '已完成') + '</span>'
+                    + '</div>';
+                html += '<div class="order-items">';
+                $.each(order.items, function (j, item) {
+                    html += '<div class="order-item">'
+                        + '<span>' + item.name + ' × ' + item.qty + '</span>'
+                        + '<span>¥' + (item.price * item.qty).toFixed(2) + '</span>'
+                        + '</div>';
+                });
+                html += '</div>';
+                html += '<div class="order-total">合计：<span>¥' + order.total.toFixed(2) + '</span></div>';
+                html += '<div class="order-receiver-info">'
+                    + '收货人：' + order.receiver + ' &nbsp;|&nbsp; ' + order.phone + ' &nbsp;|&nbsp; ' + order.address
+                    + '</div>';
+                html += '</div>';
+            });
+
+            $result.html(html);
+        }
+
+        function triggerAvatarUpload() {
+            $('#avatarUploadInput').click();
+        }
+
+        function doLogout() {
+            if (confirm('确定要退出登录吗？')) {
+                sessionStorage.removeItem('currentUser');
+                window.location.href = '../login.html';
+            }
+        }
+    </script>
+
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

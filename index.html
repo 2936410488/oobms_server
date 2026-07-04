@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线书城后台管理系统</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+</head>
+
+<body>
+
+    <!-- ====== 顶部导航（嵌套 header.html） ====== -->
+    <iframe src="header.html?_t=1" frameborder="0" style="width:100%;height:64px;position:fixed;top:0;left:0;z-index:1000;border:none;"></iframe>
+
+    <!-- ====== 侧边栏（直接写在主页） ====== -->
+    <div class="sidebar" id="adminSidebar">
+        <button class="sidebar-toggle" id="sidebarToggle" title="折叠侧边栏">
+            <span id="toggleIcon">◀</span>
+            <span class="toggle-label">收起</span>
+        </button>
+        <div class="nav-section">
+            <div class="section-title">📊 概览</div>
+            <a class="nav-item active" onclick="loadPage('pages/welcome.html', this)">
+                <span class="icon">🏠</span> 首页欢迎
+            </a>
+            <a class="nav-item" onclick="loadPage('pages/dashboard.html', this)">
+                <span class="icon">📈</span> 数据看板
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="section-title">📚 图书管理</div>
+            <a class="nav-item" onclick="loadPage('pages/book-list.html', this)">
+                <span class="icon">📖</span> 图书列表
+            </a>
+            <a class="nav-item" onclick="loadPage('pages/book-add.html', this)">
+                <span class="icon">➕</span> 添加图书
+            </a>
+            <a class="nav-item" onclick="loadPage('pages/book-stats.html', this)">
+                <span class="icon">📚</span> 图书统计
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="section-title">📦 订单管理</div>
+            <a class="nav-item" onclick="loadPage('pages/order-list.html', this)">
+                <span class="icon">📋</span> 订单列表
+            </a>
+            <a class="nav-item" onclick="loadPage('pages/order-analysis.html', this)">
+                <span class="icon">📦</span> 订单分析
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="section-title">📢 广告管理</div>
+            <a class="nav-item" onclick="loadPage('pages/ad-manage.html', this)">
+                <span class="icon">📊</span> 轮播广告
+            </a>
+            <a class="nav-item" onclick="loadPage('pages/announcement-manage.html', this)">
+                <span class="icon">🔔</span> 系统公告
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="section-title">👤 用户管理</div>
+            <a class="nav-item" onclick="loadPage('pages/user-info.html', this)">
+                <span class="icon">👤</span> 个人信息
+            </a>
+            <a class="nav-item" onclick="loadPage('pages/user-list.html', this)">
+                <span class="icon">👥</span> 用户列表
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="section-title">📩 其他管理</div>
+            <a class="nav-item" onclick="loadPage('pages/book-requests.html', this)">
+                <span class="icon">📩</span> 求书管理
+            </a>
+        </div>
+    </div>
+
+    <!-- ====== 主内容区域（嵌套子页面） ====== -->
+    <div class="main-content">
+        <div class="content-wrapper">
+            <iframe id="contentFrame" src="pages/welcome.html" frameborder="0"></iframe>
+        </div>
+        <!-- 页脚 -->
+        <iframe src="footer.html" frameborder="0" style="width:100%;height:50px;border:none;margin-top:10px;"></iframe>
+    </div>
+
+    <!-- ====== 权限不足弹窗 ====== -->
+    <div id="authModal" class="modal-overlay" style="display:none;">
+        <div class="modal-box auth-modal-box">
+            <div class="auth-modal-content">
+                <div class="auth-modal-icon">🔒</div>
+                <div class="auth-modal-text">
+                    您当前没有权限访问后台管理系统，<br>
+                    将在 <span class="auth-highlight" id="authCountdown">3</span> 秒后跳转到商城首页
+                </div>
+            </div>
+            <div class="auth-countdown-bar">
+                <div class="auth-countdown-fill" id="authCountdownFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script>
+        // 检查登录状态与权限
+        $(document).ready(function () {
+            // Restore theme
+            var savedTheme = localStorage.getItem('adminTheme');
+            if (savedTheme === 'light') {
+                $('body').addClass('light-theme');
+            }
+
+            var userStr = sessionStorage.getItem('currentUser');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            var user = JSON.parse(userStr);
+            var role = (user.role || '').trim();
+
+            // 只允许 管理员 或 编辑 访问后台
+            if (role !== '管理员' && role !== '编辑') {
+                showAuthModal();
+                return;
+            }
+
+            // 恢复侧边栏状态
+            if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                toggleSidebar(false);
+            }
+
+            // 侧边栏展开/收起
+            $('#sidebarToggle').click(function () {
+                toggleSidebar();
+            });
+        });
+
+        function showAuthModal() {
+            var $modal = $('#authModal');
+            var $fill = $('#authCountdownFill');
+            var $counter = $('#authCountdown');
+            var duration = 3000;
+            var elapsed = 0;
+            var interval = 30;
+
+            $fill.css('width', '100%');
+            $modal.css('display', 'flex').hide().fadeIn(200);
+
+            var timer = setInterval(function () {
+                elapsed += interval;
+                var pct = Math.max(0, 100 - (elapsed / duration) * 100);
+                $fill.css('width', pct + '%');
+                $counter.text(Math.ceil((duration - elapsed) / 1000));
+                if (elapsed >= duration) {
+                    clearInterval(timer);
+                    window.location.href = 'shop/index.html';
+                }
+            }, interval);
+        }
+
+        function toggleSidebar(doSave) {
+            var $sidebar = $('#adminSidebar');
+            var $main = $('.main-content');
+            var $icon = $('#toggleIcon');
+            var $label = $('.toggle-label');
+            var willCollapse = doSave !== undefined ? doSave : !$sidebar.hasClass('collapsed');
+
+            $sidebar.toggleClass('collapsed', willCollapse);
+            $main.toggleClass('sidebar-collapsed', willCollapse);
+            $icon.text(willCollapse ? '▶' : '◀');
+            $label.text(willCollapse ? '' : '收起');
+
+            if (doSave !== false) {
+                localStorage.setItem('sidebarCollapsed', willCollapse);
+            }
+        }
+
+        function toggleAdminTheme() {
+            $('body').toggleClass('light-theme');
+            var isLight = $('body').hasClass('light-theme');
+            localStorage.setItem('adminTheme', isLight ? 'light' : 'dark');
+            syncIframeThemes();
+        }
+
+        function syncIframeThemes() {
+            var isLight = $('body').hasClass('light-theme');
+            $('iframe').each(function () {
+                try {
+                    var $iframeBody = $(this).contents().find('body');
+                    $iframeBody.toggleClass('light-theme', isLight);
+                } catch (e) {
+                    // cross-origin safety fallback
+                }
+            });
+        }
+
+        // Auto sync theme on iframe loads
+        $(document).ready(function () {
+            $('iframe').on('load', function () {
+                try {
+                    var isLight = $('body').hasClass('light-theme');
+                    $(this).contents().find('body').toggleClass('light-theme', isLight);
+                } catch (e) {}
+            });
+        });
+
+        // 加载嵌套页面
+        function loadPage(url, el) {
+            $('.nav-item').removeClass('active');
+            $(el).addClass('active');
+            $('#contentFrame').attr('src', url);
+        }
+
+        // 退出登录
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                sessionStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+
+    <script src="js/monet-palette.js"></script>
+</body>
+
+</html>

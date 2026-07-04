@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线书城</title>
+    <link rel="stylesheet" type="text/css" href="../css/shop.css" />
+    <style>
+        .cinema-library {
+            margin-top: 36px;
+        }
+
+        .cinema-library-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 26px;
+        }
+
+        .cinema-kicker {
+            color: var(--accent-strong);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .cinema-library-head h1 {
+            margin: 0;
+            color: var(--text);
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        .cinema-all-link,
+        .shelf-more-link {
+            color: var(--accent-strong);
+            border: 1px solid rgba(220, 165, 78, 0.26);
+            background: var(--accent-glow);
+            border-radius: var(--radius-full);
+            padding: 8px 15px;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .cinema-all-link:hover,
+        .shelf-more-link:hover {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #0c1126;
+            transform: translateY(-1px);
+        }
+
+        .cinema-shelves {
+            display: flex;
+            flex-direction: column;
+            gap: 34px;
+        }
+
+        .cinema-shelf {
+            position: relative;
+        }
+
+        .cinema-shelf::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 18px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(220, 165, 78, 0.24), transparent);
+            pointer-events: none;
+        }
+
+        .shelf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .shelf-title {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin: 0;
+            color: var(--text);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .shelf-title small {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .shelf-strip-wrap {
+            position: relative;
+        }
+
+        .shelf-strip-wrap::before,
+        .shelf-strip-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 44px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .shelf-strip-wrap::before {
+            left: 0;
+            background: linear-gradient(90deg, var(--bg), transparent);
+        }
+
+        .shelf-strip-wrap::after {
+            right: 0;
+            background: linear-gradient(270deg, var(--bg), transparent);
+        }
+
+        .shelf-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 4;
+            width: 42px;
+            height: 72px;
+            border: 1px solid rgba(255, 248, 240, 0.12);
+            border-radius: var(--radius-full);
+            background: rgba(9, 13, 27, 0.72);
+            color: var(--text);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+        }
+
+        .shelf-arrow:hover {
+            color: #0c1126;
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .shelf-arrow.prev {
+            left: 8px;
+        }
+
+        .shelf-arrow.next {
+            right: 8px;
+        }
+
+        .shelf-arrow:focus-visible {
+            outline: 3px solid var(--accent-glow-strong);
+            outline-offset: 3px;
+        }
+
+        .shelf-arrow:disabled {
+            opacity: 0.24;
+            cursor: not-allowed;
+            transform: translateY(-50%);
+            background: rgba(9, 13, 27, 0.42);
+            color: var(--text-muted);
+        }
+
+        .shelf-arrow:disabled:hover {
+            border-color: rgba(255, 248, 240, 0.12);
+            background: rgba(9, 13, 27, 0.42);
+            color: var(--text-muted);
+            transform: translateY(-50%);
+        }
+
+        .shelf-strip {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(160px, 190px);
+            gap: 18px;
+            overflow-x: auto;
+            overscroll-behavior-inline: contain;
+            scroll-snap-type: inline mandatory;
+            padding: 4px 4px 26px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(220, 165, 78, 0.42) transparent;
+        }
+
+        .shelf-strip::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .shelf-strip::-webkit-scrollbar-thumb {
+            background: rgba(220, 165, 78, 0.38);
+            border-radius: 999px;
+        }
+
+        .cinema-book-card {
+            scroll-snap-align: start;
+            position: relative;
+            min-height: 292px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+        }
+
+        .cinema-book-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 35%, rgba(7, 10, 20, 0.28) 62%, rgba(7, 10, 20, 0.92) 100%);
+            pointer-events: none;
+        }
+
+        .cinema-book-card:hover {
+            transform: translateY(-7px) scale(1.025);
+            border-color: rgba(220, 165, 78, 0.32);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .cinema-cover {
+            height: 226px;
+            background: rgba(255, 255, 255, 0.04);
+            overflow: hidden;
+        }
+
+        .cinema-cover img,
+        .cinema-cover .cinema-cover-fallback {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            color: #fff;
+            transition: transform 0.55s ease;
+        }
+
+        .cinema-book-card:hover .cinema-cover img,
+        .cinema-book-card:hover .cinema-cover .cinema-cover-fallback {
+            transform: scale(1.08);
+        }
+
+        .cinema-book-info {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1;
+            padding: 54px 14px 14px;
+        }
+
+        .cinema-book-name {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 2px 8px rgba(0,0,0,.45);
+        }
+
+        .cinema-book-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 7px;
+            color: rgba(255,255,255,.72);
+            font-size: 12px;
+        }
+
+        .cinema-book-price {
+            color: var(--price);
+            font-weight: 900;
+        }
+
+        @media (max-width: 768px) {
+            .cinema-library-head {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .cinema-library-head h1 {
+                font-size: 23px;
+            }
+            .shelf-title {
+                font-size: 19px;
+            }
+            .shelf-strip {
+                grid-auto-columns: minmax(132px, 150px);
+                gap: 14px;
+            }
+            .cinema-book-card {
+                min-height: 250px;
+            }
+            .cinema-cover {
+                height: 194px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== 顶部导航 ====== -->
+    <header class="shop-header">
+        <div class="logo" onclick="location.href='home.html'">
+            📚 在线<span>书城</span>
+        </div>
+        <nav class="shop-nav">
+            <a href="home.html" class="active">🏠 <span class="nav-label">首页</span></a>
+            <a href="book-list.html">📚 <span class="nav-label">全部图书</span></a>
+            <a href="search.html">🔎 <span class="nav-label">找书</span></a>
+            <a href="help.html">？<span class="nav-label">帮助</span></a>
+            <a href="cart.html" class="cart-link">
+                🛒 <span class="nav-label">购物车</span>
+                <span class="cart-badge" style="display:none;">0</span>
+            </a>
+            <a href="profile.html">👤 <span class="nav-label">我的</span></a>
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题">🌓</button>
+        </nav>
+    </header>
+
+    <!-- ====== 主内容 ====== -->
+    <main class="shop-main">
+
+        <!-- ====== 轮播图 ====== -->
+    <div class="carousel" id="mainCarousel">
+        <div class="carousel-track" id="carouselTrack">
+            <!-- 由 JS 动态渲染 -->
+        </div>
+        <button class="carousel-arrow prev" onclick="changeSlide(-1)">&#10094;</button>
+        <button class="carousel-arrow next" onclick="changeSlide(1)">&#10095;</button>
+        <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+
+        <!-- ====== 电影式分类书架 ====== -->
+        <section class="cinema-library" aria-label="分类书架">
+            <div class="cinema-library-head">
+                <div>
+                    <div class="cinema-kicker">Now showing on shelves</div>
+                    <h1>按类型开场，像选电影一样选下一本书</h1>
+                </div>
+                <a href="book-list.html" class="cinema-all-link">查看全部图书 →</a>
+            </div>
+            <div id="cinemaShelves" class="cinema-shelves">
+                <div class="state-message"><span class="state-icon">📚</span>正在布置分类书架...</div>
+            </div>
+        </section>
+
+        <!-- 求书按钮 -->
+        <button class="request-book-float" id="requestBookFloat" title="求书">📩 求书</button>
+
+        <!-- 求书弹窗 -->
+        <div id="requestBookModal" class="modal-overlay" style="display:none;">
+            <div class="modal-box">
+                <span class="modal-close" id="requestModalClose">&times;</span>
+                <h2>📩 求书</h2>
+                <p class="modal-subtitle">没有找到想看的书？告诉我们，我们会尽快上架！</p>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>书名 <span class="required-star">*</span></label>
+                        <input type="text" id="reqBookName" placeholder="请输入书名" />
+                        <div class="error-message" id="reqNameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>作者</label>
+                        <input type="text" id="reqBookAuthor" placeholder="请输入作者（选填）" />
+                    </div>
+                    <div class="form-group">
+                        <label>推荐理由</label>
+                        <textarea id="reqReason" rows="3" placeholder="为什么推荐这本书？（选填）"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>联系方式</label>
+                        <input type="text" id="reqContact" placeholder="QQ / 微信 / 手机号（选填）" />
+                    </div>
+                    <button id="requestSubmitBtn" class="request-submit-btn">提交求书</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ====== IP信息弹窗 ====== -->
+    <div id="ipInfoModal" class="modal-overlay" style="display:none;">
+        <div class="modal-box ip-modal-box">
+            <span class="modal-close" id="ipModalClose">&times;</span>
+            <div class="ip-modal-content">
+                <div class="ip-modal-icon">🌐</div>
+                <div class="ip-modal-text" id="ipModalText">正在获取网络信息...</div>
+                <div class="ip-dont-show-today" style="margin-top: 18px; font-size: 12px;">
+                    <a href="javascript:void(0)" id="ipDontShowTodayBtn" style="color: var(--text-muted); text-decoration: none; border: 1px solid var(--border); padding: 5px 12px; border-radius: var(--radius-sm); transition: all var(--transition); display: inline-block;">今日不再显示</a>
+                </div>
+            </div>
+            <div class="ip-countdown-bar">
+                <div class="ip-countdown-fill" id="ipCountdownFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页脚 ====== -->
+    <footer class="shop-footer">
+        &copy; 2025 在线书城 &nbsp;|&nbsp; All Rights Reserved
+    </footer>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/shop.js"></script>
+    <script>
+        $(document).ready(function () {
+            CartManager.updateBadge();
+
+            var currentPage = 1;
+            var pageSize = 20;
+            var allBooks = [];
+            var currentView = 'grid';
+            var currentSort = 'default';
+
+            // ====== 轮播图 ======
+            var defaultSlides = [
+                { title: '欢迎来到在线书城', subtitle: '海量好书，尽在其中 — 开启你的阅读之旅', bg: 'linear-gradient(135deg, #667eea, #764ba2)', emoji: '📚' },
+                { title: '新书上架', subtitle: '持续更新热门好书，第一时间抢先阅读', bg: 'linear-gradient(135deg, #e74c3c, #f39c12)', emoji: '📖' },
+                { title: '限时特惠', subtitle: '精选图书低至 7 折，机会不容错过', bg: 'linear-gradient(135deg, #2ecc71, #1abc9c)', emoji: '🎉' },
+                { title: '编程专区', subtitle: '前端、后端、算法，助你成为技术大牛', bg: 'linear-gradient(135deg, #3498db, #9b59b6)', emoji: '💻' }
+            ];
+
+            // 管理员可通过后台自定义轮播，存储在 localStorage.shopBanners
+            var slides = (function () {
+                try {
+                    var custom = JSON.parse(localStorage.getItem('shopBanners'));
+                    if (custom && custom.length > 0) return custom;
+                } catch (e) {}
+                return defaultSlides;
+            })();
+
+            var currentSlide = 0;
+            var slideTimer = null;
+
+            function renderCarousel() {
+                var $track = $('#carouselTrack').empty();
+                var $dots = $('#carouselDots').empty();
+
+                $.each(slides, function (i, s) {
+                    $track.append(
+                        '<div class="carousel-slide" style="background:' + s.bg + ';">'
+                        + '<div class="slide-text">'
+                        + '<h2>' + s.title + '</h2>'
+                        + '<p>' + (s.subtitle || '') + '</p>'
+                        + '</div>'
+                        + '<div class="slide-emoji">' + (s.emoji || '📚') + '</div>'
+                        + '</div>'
+                    );
+                    $dots.append('<button class="dot' + (i === 0 ? ' active' : '') + '" data-index="' + i + '"></button>');
+                });
+
+                $('.dot').click(function () {
+                    goToSlide(parseInt($(this).data('index')));
+                });
+
+                currentSlide = 0;
+                updateCarousel();
+                startAutoPlay();
+            }
+
+            function updateCarousel() {
+                var offset = -currentSlide * 100;
+                $('#carouselTrack').css('transform', 'translateX(' + offset + '%)');
+                $('.dot').removeClass('active');
+                $('.dot[data-index="' + currentSlide + '"]').addClass('active');
+            }
+
+            function goToSlide(index) {
+                stopAutoPlay();
+                currentSlide = index;
+                if (currentSlide < 0) currentSlide = slides.length - 1;
+                if (currentSlide >= slides.length) currentSlide = 0;
+                updateCarousel();
+                startAutoPlay();
+            }
+
+            window.changeSlide = function (dir) {
+                goToSlide(currentSlide + dir);
+            };
+
+            function startAutoPlay() {
+                stopAutoPlay();
+                slideTimer = setInterval(function () {
+                    goToSlide(currentSlide + 1);
+                }, 4000);
+            }
+
+            function stopAutoPlay() {
+                if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+            }
+
+            // 鼠标悬停暂停轮播
+            $('#mainCarousel').on('mouseenter', stopAutoPlay).on('mouseleave', startAutoPlay);
+
+            renderCarousel();
+
+            // ====== 电影式分类书架 ======
+            BookStore.load(function (books) {
+                allBooks = books || [];
+                renderCinemaShelves(allBooks);
+            });
+
+            function renderCinemaShelves(books) {
+                var $wrap = $('#cinemaShelves').empty();
+                if (!books.length) {
+                    $wrap.html('<div class="state-message"><span class="state-icon">📚</span>暂无图书</div>');
+                    return;
+                }
+
+                var cats = BookStore.getCategories();
+                var priority = ['科幻', '小说', '文学', '编程', '历史', '哲学', '经济', '其他'];
+                cats.sort(function (a, b) {
+                    var ai = priority.indexOf(a);
+                    var bi = priority.indexOf(b);
+                    if (ai === -1) ai = 99;
+                    if (bi === -1) bi = 99;
+                    return ai - bi || String(a).localeCompare(String(b), 'zh-CN');
+                });
+
+                $.each(cats, function (_, cat) {
+                    var shelfBooks = $.grep(books, function (book) { return book.category === cat; });
+                    if (!shelfBooks.length) return;
+                    shelfBooks = sortBooks(shelfBooks, 'id-desc').slice(0, 10);
+                    var href = 'book-list.html?category=' + encodeURIComponent(cat);
+                    var html = '<section class="cinema-shelf" aria-label="' + escapeHtml(cat) + '">'
+                        + '<div class="shelf-header">'
+                        + '<h2 class="shelf-title">' + escapeHtml(cat) + '<small>' + shelfBooks.length + ' 本正在放映</small></h2>'
+                        + '<a class="shelf-more-link" href="' + href + '">查看更多</a>'
+                        + '</div>'
+                        + '<div class="shelf-strip-wrap">'
+                        + '<button type="button" class="shelf-arrow prev" aria-label="向左浏览' + escapeAttr(cat) + '分类">&#10094;</button>'
+                        + '<div class="shelf-strip">';
+                    $.each(shelfBooks, function (_, book) {
+                        html += renderCinemaBookCard(book);
+                    });
+                    html += '</div><button type="button" class="shelf-arrow next" aria-label="向右浏览' + escapeAttr(cat) + '分类">&#10095;</button></div></section>';
+                    $wrap.append(html);
+                });
+                setTimeout(updateAllShelfArrows, 80);
+            }
+
+            function renderCinemaBookCard(book) {
+                var coverHtml = '';
+                if (book.cover) {
+                    coverHtml = '<img src="' + escapeAttr(book.cover) + '" alt="' + escapeAttr(book.name) + '" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'flex\'">'
+                        + '<div class="cinema-cover-fallback ' + BookStore.getCoverClass(book.id) + '" style="display:none;">' + BookStore.getCoverEmoji(book.category) + '</div>';
+                } else {
+                    coverHtml = '<div class="cinema-cover-fallback ' + BookStore.getCoverClass(book.id) + '">' + BookStore.getCoverEmoji(book.category) + '</div>';
+                }
+                return '<article class="cinema-book-card" onclick="goToDetail(' + book.id + ')" title="' + escapeAttr(book.name) + '">'
+                    + '<div class="cinema-cover">' + coverHtml + '</div>'
+                    + '<div class="cinema-book-info">'
+                    + '<div class="cinema-book-name">' + escapeHtml(book.name) + '</div>'
+                    + '<div class="cinema-book-meta"><span>' + escapeHtml(book.author || '佚名') + '</span><span class="cinema-book-price">¥' + Number(book.price || 0).toFixed(2) + '</span></div>'
+                    + '</div>'
+                    + '</article>';
+            }
+
+            function escapeHtml(value) {
+                return $('<div>').text(value == null ? '' : value).html();
+            }
+
+            function escapeAttr(value) {
+                return escapeHtml(value).replace(/"/g, '&quot;');
+            }
+
+            function scrollShelf($button, direction) {
+                var $strip = $button.closest('.shelf-strip-wrap').find('.shelf-strip').first();
+                if (!$strip.length) return;
+                var strip = $strip[0];
+                var step = Math.max(260, Math.floor(strip.clientWidth * 0.82));
+                strip.scrollBy({ left: step * direction, behavior: 'smooth' });
+                setTimeout(function () { updateShelfArrowState($strip); }, 360);
+            }
+
+            function updateShelfArrowState($strip) {
+                if (!$strip || !$strip.length) return;
+                var strip = $strip[0];
+                var $wrap = $strip.closest('.shelf-strip-wrap');
+                var maxScroll = strip.scrollWidth - strip.clientWidth;
+                var hasOverflow = maxScroll > 4;
+                var atStart = strip.scrollLeft <= 3;
+                var atEnd = strip.scrollLeft >= maxScroll - 3;
+                $wrap.find('.shelf-arrow.prev').prop('disabled', !hasOverflow || atStart).toggle(!(!hasOverflow));
+                $wrap.find('.shelf-arrow.next').prop('disabled', !hasOverflow || atEnd).toggle(!(!hasOverflow));
+            }
+
+            function updateAllShelfArrows() {
+                $('.shelf-strip').each(function () { updateShelfArrowState($(this)); });
+            }
+
+            $(document).on('click', '.shelf-arrow.prev', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                scrollShelf($(this), -1);
+            });
+
+            $(document).on('click', '.shelf-arrow.next', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                scrollShelf($(this), 1);
+            });
+
+            $(document).on('scroll', '.shelf-strip', function () {
+                updateShelfArrowState($(this));
+            });
+
+            $(window).on('resize', function () {
+                updateAllShelfArrows();
+            });
+
+            /* ========== 求书功能 ========== */
+            $('#requestBookFloat').click(function () {
+                $('#reqBookName, #reqBookAuthor, #reqReason, #reqContact').val('');
+                $('.error-message', '#requestBookModal').removeClass('show').text('');
+                $('#requestBookModal').fadeIn(200);
+            });
+            $('#requestModalClose').click(function () { $('#requestBookModal').fadeOut(200); });
+            $(document).on('click', function (e) {
+                if ($(e.target).is('#requestBookModal')) $('#requestBookModal').fadeOut(200);
+            });
+            $(document).on('keydown', function (e) {
+                if (e.key === 'Escape') $('#requestBookModal').fadeOut(200);
+            });
+            $('#requestSubmitBtn').click(function () {
+                var name = $.trim($('#reqBookName').val());
+                var author = $.trim($('#reqBookAuthor').val());
+                var reason = $.trim($('#reqReason').val());
+                var contact = $.trim($('#reqContact').val());
+                $('.error-message', '#requestBookModal').removeClass('show').text('');
+
+                if (!name) {
+                    $('#reqNameError').text('请输入书名').addClass('show');
+                    return;
+                }
+                var request = {
+                    id: 'REQ' + Date.now(),
+                    name: name,
+                    author: author || '未填写',
+                    reason: reason || '未填写',
+                    contact: contact || '未填写',
+                    status: '待处理',
+                    time: new Date().toLocaleString('zh-CN', { hour12: false }),
+                    requester: (function () {
+                        try { return JSON.parse(sessionStorage.getItem('currentUser')).username; } catch(e) { return '游客'; }
+                    })()
+                };
+                var list = JSON.parse(localStorage.getItem('bookRequests') || '[]');
+                list.unshift(request);
+                localStorage.setItem('bookRequests', JSON.stringify(list));
+                $('#requestBookModal').fadeOut(200);
+                showNotification('📩 求书已提交，我们会尽快处理！', 'success');
+            });
+
+            /* ========== 夜间/日间模式切换 ========== */
+            (function () {
+                var savedTheme = localStorage.getItem('currentTheme');
+                if (savedTheme === 'light') {
+                    $('body').addClass('light-theme');
+                }
+
+                $('#themeToggleBtn').click(function () {
+                    $('body').toggleClass('light-theme');
+                    var isLight = $('body').hasClass('light-theme');
+                    localStorage.setItem('currentTheme', isLight ? 'light' : 'dark');
+                });
+            })();
+
+            /* ========== IP信息弹窗 ========== */
+            (function () {
+                var $modal = $('#ipInfoModal');
+                var $text = $('#ipModalText');
+                var $fill = $('#ipCountdownFill');
+                var countdownTimer = null;
+                var countdownRunning = false;
+
+                function getTodayDateString() {
+                    var d = new Date();
+                    var month = '' + (d.getMonth() + 1);
+                    var day = '' + d.getDate();
+                    var year = d.getFullYear();
+
+                    if (month.length < 2) month = '0' + month;
+                    if (day.length < 2) day = '0' + day;
+
+                    return [year, month, day].join('-');
+                }
+
+                // Check "Don't show today" flag
+                var todayStr = getTodayDateString();
+                if (localStorage.getItem('ipDontShowDate') === todayStr) {
+                    return; // Skip completely for today
+                }
+
+                function closeIpModal() {
+                    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+                    countdownRunning = false;
+                    $modal.fadeOut(200);
+                }
+
+                function startCountdown(duration) {
+                    var elapsed = 0;
+                    var interval = 30;
+                    countdownRunning = true;
+                    $fill.css('width', '100%');
+                    countdownTimer = setInterval(function () {
+                        elapsed += interval;
+                        var pct = Math.max(0, 100 - (elapsed / duration) * 100);
+                        $fill.css('width', pct + '%');
+                        if (elapsed >= duration) {
+                            clearInterval(countdownTimer);
+                            countdownTimer = null;
+                            countdownRunning = false;
+                            $modal.fadeOut(200);
+                        }
+                    }, interval);
+                }
+
+                $('#ipModalClose').click(closeIpModal);
+                $(document).on('click', function (e) {
+                    if ($(e.target).is('#ipInfoModal')) closeIpModal();
+                });
+
+                $('#ipDontShowTodayBtn').click(function (e) {
+                    e.stopPropagation();
+                    localStorage.setItem('ipDontShowDate', todayStr);
+                    closeIpModal();
+                });
+
+                function displayGeoInfo(ip, region, city, isp) {
+                    $text.html(
+                        '你当前正在使用 <span class="ip-highlight">' + ip + '</span> '
+                        + '<span class="ip-region">' + region + ' ' + city + '</span>'
+                        + '<span class="ip-isp">' + isp + '</span> 访问本网站'
+                    );
+                    $modal.css('display', 'flex').hide().fadeIn(200);
+                    startCountdown(3000);
+                }
+
+                // Check cache: 3 minutes = 180,000 ms
+                var cacheDuration = 180000;
+                var cachedData = null;
+                var cachedTime = 0;
+
+                try {
+                    cachedData = JSON.parse(localStorage.getItem('ipCachedData'));
+                    cachedTime = parseInt(localStorage.getItem('ipCachedTime') || '0', 10);
+                } catch (e) {}
+
+                var now = Date.now();
+                if (cachedData && (now - cachedTime < cacheDuration)) {
+                    // Use cached data
+                    displayGeoInfo(cachedData.ip, cachedData.region, cachedData.city, cachedData.isp);
+                } else {
+                    // Fetch fresh geo info
+                    $.ajax({
+                        url: 'https://api.ip.sb/geoip/',
+                        type: 'GET',
+                        dataType: 'json',
+                        timeout: 5000,
+                        success: function (data) {
+                            if (data && data.ip) {
+                                var geoData = {
+                                    ip: data.ip || '',
+                                    region: data.region || '',
+                                    city: data.city || '',
+                                    isp: data.isp || ''
+                                };
+                                localStorage.setItem('ipCachedData', JSON.stringify(geoData));
+                                localStorage.setItem('ipCachedTime', now.toString());
+                                displayGeoInfo(geoData.ip, geoData.region, geoData.city, geoData.isp);
+                            } else {
+                                $text.html('无法获取网络信息');
+                                $modal.css('display', 'flex').hide().fadeIn(200);
+                                startCountdown(3000);
+                            }
+                        },
+                        error: function () {
+                            $text.html('无法获取网络信息');
+                            $modal.css('display', 'flex').hide().fadeIn(200);
+                            startCountdown(3000);
+                        }
+                    });
+                }
+            })();
+        });
+    </script>
+
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>

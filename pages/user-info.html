@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>个人信息</title>
+    <link rel="stylesheet" type="text/css" href="../css/style.css" />
+    <style>
+        body { margin: 0; padding: 24px; background: transparent; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; display: flex; justify-content: center; }
+        .avatar-large { cursor: pointer; overflow: hidden; position: relative; }
+        .avatar-large img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    </style>
+</head>
+<body>
+    <div class="profile-card">
+        <div class="avatar-large" id="profileAvatar" title="点击上传新头像" onclick="triggerAvatarUpload()">A</div>
+        <div class="profile-name" id="profileName">Admin</div>
+        <div class="info-row">
+            <span class="info-label">角色</span>
+            <span class="info-value" id="profileRole">管理员</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">手机</span>
+            <span class="info-value" id="profilePhone">--</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">状态</span>
+            <span class="info-value" style="color:var(--clr-success);">正常</span>
+        </div>
+    </div>
+    <input type="file" id="avatarUploadInput" style="display:none;" accept="image/*" />
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script>
+        var user = JSON.parse(sessionStorage.getItem('currentUser'));
+
+        function renderAvatar(avatarVal, usernameVal) {
+            var $avatar = $('#profileAvatar');
+            if (avatarVal && avatarVal.indexOf('data:') === 0) {
+                $avatar.html('<img src="' + avatarVal + '" alt="Avatar" />');
+            } else {
+                $avatar.text((avatarVal || usernameVal.charAt(0)).toUpperCase());
+            }
+        }
+
+        if(user) {
+            document.getElementById('profileName').innerText = user.username;
+            document.getElementById('profileRole').innerText = user.role || '普通用户';
+            document.getElementById('profilePhone').innerText = user.phone || '未设置';
+            renderAvatar(user.avatar, user.username);
+        }
+
+        function triggerAvatarUpload() {
+            document.getElementById('avatarUploadInput').click();
+        }
+
+        document.getElementById('avatarUploadInput').addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(event) {
+                    var base64Data = event.target.result;
+
+                    // 1. Update currentUser in sessionStorage
+                    user.avatar = base64Data;
+                    sessionStorage.setItem('currentUser', JSON.stringify(user));
+
+                    // 2. Persist avatar to data/user.json through the local backend API
+                    $.ajax({
+                        url: '/api/users/' + user.id,
+                        method: 'PUT',
+                        contentType: 'application/json',
+                        data: JSON.stringify(user),
+                        success: function (savedUser) {
+                            sessionStorage.setItem('currentUser', JSON.stringify(savedUser));
+                            renderAvatar(savedUser.avatar, savedUser.username);
+
+                            // 3. Reload header avatar in parent page (index.html)
+                            if (window.parent && window.parent.$) {
+                                var headerIframe = window.parent.$('iframe[src*="header.html"]');
+                                if (headerIframe.length > 0) {
+                                    headerIframe[0].contentWindow.location.reload();
+                                }
+                            }
+
+                            alert('✅ 头像更新成功，已写入 data/user.json！');
+                        },
+                        error: function (xhr) {
+                            renderAvatar(base64Data, user.username);
+                            var msg = (xhr.responseJSON && xhr.responseJSON.error) || '头像已更新到当前会话，但写入 data/user.json 失败';
+                            alert('⚠️ ' + msg);
+                        }
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+    <script src="../js/monet-palette.js"></script>
+</body>
+</html>
